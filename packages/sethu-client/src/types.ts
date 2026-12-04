@@ -25,7 +25,7 @@ export interface SethuClientOptions {
 export interface IdentityConfig {
   sethuApiBase: string;
   dids: Record<string, { did: string; entity: string; role: string; subjectType: string }>;
-  institutions: Record<string, { issuer: string; holder: string }>;
+  institutions?: Record<string, { issuer: string; holder: string }>;
   schemas: Record<string, { schemaId: string; issuer: string; status: string }>;
   issuerApprovals: Array<{ issuer: string; schema: string; status: string }>;
 }

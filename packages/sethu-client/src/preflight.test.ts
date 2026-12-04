@@ -4,8 +4,7 @@ import { parseIdentityConfig, runPreflight } from './preflight.js';
 
 const manifest = {
   sethuApiBase: 'https://sethu.example',
-  dids: Object.fromEntries(Array.from({ length: 18 }, (_, i) => [`D${i + 1}`, { did: `did:sethu:${i + 1}`, entity: `Entity ${i + 1}`, role: 'holder', subjectType: 'Organization' }])),
-  institutions: { H1: { issuer: 'D3', holder: 'D16' } },
+  dids: Object.fromEntries(Array.from({ length: 15 }, (_, i) => [`D${i + 1}`, { did: `did:sethu:${i + 1}`, entity: `Entity ${i + 1}`, role: 'holder', subjectType: 'Organization' }])),
   schemas: Object.fromEntries(Array.from({ length: 10 }, (_, i) => [`S${i + 1}`, { schemaId: `avyav-s${i + 1}`, issuer: 'D1', status: 'active' }])),
   issuerApprovals: Array.from({ length: 10 }, (_, i) => ({ issuer: 'D1', schema: `S${i + 1}`, status: 'Approved' }))
 };
@@ -28,8 +27,8 @@ describe('SETHU preflight', () => {
     const client = new SethuClient({ baseUrl: 'https://sethu.example', apiKey: 'test', fetchImpl, now: () => 1000 });
     const report = await runPreflight(client, parseIdentityConfig(manifest), new Date('2026-12-04T00:00:00Z'));
     expect(report.ready).toBe(true);
-    expect(report.checks).toHaveLength(39);
-    expect(fetchImpl).toHaveBeenCalledTimes(38); // DID resolutions are public; 10 schema + 10 issuer reads plus 18 DIDs.
+    expect(report.checks).toHaveLength(36);
+    expect(fetchImpl).toHaveBeenCalledTimes(35); // DID resolutions are public; 10 schema + 10 issuer reads plus 15 DIDs.
   });
 
   it('aborts immediately on HTTP 401', async () => {

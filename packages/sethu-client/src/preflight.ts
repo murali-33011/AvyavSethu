@@ -5,7 +5,7 @@ import { SethuClient } from './client.js';
 const identitySchema = z.object({
   sethuApiBase: z.string().url(),
   dids: z.record(z.string(), z.object({ did: z.string().min(1), entity: z.string(), role: z.string(), subjectType: z.string() })),
-  institutions: z.record(z.string(), z.object({ issuer: z.string(), holder: z.string() })),
+  institutions: z.record(z.string(), z.object({ issuer: z.string(), holder: z.string() })).optional(),
   schemas: z.record(z.string(), z.object({ schemaId: z.string(), issuer: z.string(), status: z.string() })),
   issuerApprovals: z.array(z.object({ issuer: z.string(), schema: z.string(), status: z.string() }))
 });
@@ -18,8 +18,8 @@ export async function runPreflight(client: SethuClient, config: IdentityConfig, 
   const startedAt = now.toISOString();
   const checks: PreflightCheck[] = [];
   const didEntries = Object.entries(config.dids);
-  if (didEntries.length !== 18) checks.push({ id: 'did-count', label: '18 provisioned DIDs', status: 'fail', detail: `Expected 18; found ${didEntries.length}.` });
-  else checks.push({ id: 'did-count', label: '18 provisioned DIDs', status: 'pass', detail: 'Provisioning manifest contains 18 DIDs.' });
+  if (didEntries.length !== 15) checks.push({ id: 'did-count', label: '15 supplied DIDs resolve', status: 'fail', detail: `Expected the 15 currently supplied DIDs; found ${didEntries.length}.` });
+  else checks.push({ id: 'did-count', label: '15 supplied DIDs resolve', status: 'pass', detail: 'Manifest contains the 15 DIDs supplied for the current production roster.' });
 
   for (const [id, item] of didEntries) {
     try {

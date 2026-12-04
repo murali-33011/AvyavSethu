@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "ackSignature": {
+      "type": "string"
+    },
+    "caseRef": {
+      "type": "string"
+    },
+    "custodyLogFinalHead": {
+      "type": "string"
+    },
+    "discardProof_pathologyReportHash": {
+      "type": "string"
+    },
+    "discardProof_signature1": {
+      "type": "string"
+    },
+    "discardProof_signature2": {
+      "type": "string"
+    },
+    "dispositionType": {
+      "enum": [
+        "Transplanted",
+        "AuthorisedDiscard"
+      ],
+      "type": "string"
+    },
+    "organId": {
+      "type": "string"
+    },
+    "receivedAt": {
+      "type": "string"
+    },
+    "receivingCentreDid": {
+      "type": "string"
+    },
+    "recipientMatchesAllocation": {
+      "enum": [
+        "Yes",
+        "No"
+      ],
+      "type": "string"
+    },
+    "recipientRefHash": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "caseRef",
+    "organId",
+    "dispositionType",
+    "receivingCentreDid",
+    "receivedAt",
+    "recipientRefHash",
+    "recipientMatchesAllocation",
+    "ackSignature",
+    "custodyLogFinalHead"
+  ],
+  "type": "object",
+  "x-sethu-credential-type": "FinalDisposition",
+  "x-sethu-disclosable": [
+    "recipientRefHash",
+    "discardProof_pathologyReportHash",
+    "discardProof_signature1",
+    "discardProof_signature2"
+  ]
+}

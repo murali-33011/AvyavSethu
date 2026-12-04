@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "caseRef": {
+      "type": "string"
+    },
+    "decision": {
+      "enum": [
+        "Granted",
+        "Withheld"
+      ],
+      "type": "string"
+    },
+    "determinationHash": {
+      "type": "string"
+    },
+    "determinationSigner1": {
+      "type": "string"
+    },
+    "determinationSigner2": {
+      "type": "string"
+    },
+    "labAttestation_collectedAt": {
+      "type": "string"
+    },
+    "labAttestation_detachedSig": {
+      "type": "string"
+    },
+    "labAttestation_labSignerRef": {
+      "type": "string"
+    },
+    "labAttestation_panelCode": {
+      "type": "string"
+    },
+    "labAttestation_predicates": {
+      "type": "string"
+    },
+    "labAttestation_resultAt": {
+      "type": "string"
+    },
+    "labAttestation_resultDigest": {
+      "type": "string"
+    },
+    "labAttestation_sampleId": {
+      "type": "string"
+    },
+    "organsAuthorised": {
+      "type": "string"
+    },
+    "preGateReportHash": {
+      "type": "string"
+    },
+    "preconditionRefs_s1Lookup": {
+      "type": "string"
+    },
+    "preconditionRefs_s3Roster": {
+      "type": "string"
+    },
+    "preconditionRefs_s4": {
+      "type": "string"
+    },
+    "preconditionRefs_s5": {
+      "type": "string"
+    },
+    "reasonCode": {
+      "enum": [
+        "WithdrawalOnRecord",
+        "MedicallyUnsuitable",
+        "IntegrityHold"
+      ],
+      "type": "string"
+    },
+    "signers_head": {
+      "type": "string"
+    },
+    "signers_witReverification": {
+      "type": "string"
+    },
+    "validUntil": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "caseRef",
+    "decision",
+    "validUntil",
+    "organsAuthorised",
+    "preconditionRefs_s1Lookup",
+    "preconditionRefs_s4",
+    "preconditionRefs_s5",
+    "preconditionRefs_s3Roster",
+    "signers_head",
+    "signers_witReverification",
+    "preGateReportHash",
+    "determinationHash"
+  ],
+  "type": "object",
+  "x-sethu-credential-type": "Gate",
+  "x-sethu-disclosable": [
+    "reasonCode",
+    "preconditionRefs_s1Lookup",
+    "preconditionRefs_s4",
+    "preconditionRefs_s5",
+    "preconditionRefs_s3Roster",
+    "signers_head",
+    "signers_witReverification",
+    "determinationSigner1",
+    "determinationSigner2",
+    "labAttestation_labSignerRef",
+    "labAttestation_panelCode",
+    "labAttestation_sampleId",
+    "labAttestation_collectedAt",
+    "labAttestation_resultAt",
+    "labAttestation_resultDigest",
+    "labAttestation_predicates",
+    "labAttestation_detachedSig"
+  ]
+}

@@ -13,24 +13,26 @@ The current implementation owner is responsible for the demo website, backend, d
 - PostgreSQL 16 Compose service and migration baseline
 - CI workflow for secret scan, typecheck, tests and builds
 
-## M1 — SETHU client and cryptographic base (partial; blocked on provisioning/auth)
+## M1 — SETHU client and cryptographic base (partial; schema/DID checks verified, issuer approvals pending)
 
 Implemented:
 
 - Live SETHU HTTP client using the currently published OpenAPI paths for DID resolution, schema lookup, issuer lookup, issuance, presentation, verification and status changes
 - Bearer key stays server-side; request traces record method/path/status/latency only, never headers or bodies
 - HTTPS enforcement outside localhost, 10-second timeout, redirect rejection, token-bucket rate control, `Retry-After` circuit delay, immediate stop on HTTP 401, and circuit breaker on `KEY_PAUSED`
-- Read-only SETHU health/auth smoke script and preflight that checks 18 DIDs, 10 active schemas and 10 approved issuer/schema pairs
+- Read-only SETHU health/auth smoke script and preflight for the 15 supplied DIDs, 10 active schemas and 10 issuer/schema approvals
+- Current SETHU provisioning snapshot: all 15 supplied DIDs resolve; all 10 live schema IDs are active; live schema documents exactly match the supplied JSON files
+- The actual live schema IDs are the platform IDs (`pledge.v1`, `nominee.v1`, etc.), not the proposed `avyav.*.v1` aliases
+- All ten issuer-pair lookups currently return HTTP 404; no issuer requests or credentials have been created
 - RFC 8785 canonical record hashing with per-record 256-bit random salts and domain separation; unsalted document-byte digest per the master prompt; HMAC-SHA-256 pledge pseudonym; Ed25519 detached-signature helpers
 - Tests for crypto, live-client error handling, rate-limit handling, 401 stop behaviour and preflight logic
 - SETHU API contract notes based on the live public OpenAPI document
 
 Not complete / blockers:
 
-- The live authenticated read-only smoke request returned HTTP 401. Per the master prompt, no further authenticated SETHU calls were made. No replacement key was requested and no key value was printed.
-- `config/sethu.ids.json` and the 10 schema JSON files have not been supplied. The master prompt says these are provisioned by the SETHU team; this project must not create live DIDs or schemas to fill the gap.
-- Mock, record and replay SETHU adapters and credential read-back persistence still need implementation.
-- The browser app, API server, Postgres application schema, four scenario workflows and inspectors are not yet implemented.
+- The previous API key returned HTTP 401; the owner has since updated it and the read-only authenticated wallet request now returns HTTP 200. No key value was printed.
+- The 15 supplied DIDs now resolve and the ten schema definitions are present and verified against the live schema documents. The remaining SETHU gate is the ten issuer/schema approvals (all read-only lookups currently return HTTP 404).
+- Mock, record and replay SETHU adapters, credential read-back persistence, browser app, API server, Postgres application schema, four scenario workflows and inspectors remain to be implemented.
 
 ## Source inputs now present
 
@@ -54,7 +56,7 @@ Run in a temporary clean checkout because the mounted workspace filesystem rejec
 
 ## Safety / quota
 
-- No live DID, schema, issuer request, credential or presentation was created.
-- The only authenticated live probe was a read-only wallet-list request; it returned HTTP 401 and live authenticated work stopped.
-- Do not run live issuance until the owner has confirmed the SETHU account/key is ready and the provisioned identity/schema manifest is available.
+- No live DID, schema, issuer request, credential or presentation was created. Read-only DID, schema and issuer lookups were performed after the owner confirmed the key update.
+- Read-only authenticated checks after the key update returned HTTP 200. Fifteen DID resolutions passed, all ten schemas were active and matched their registered JSON documents exactly, and the ten issuer-pair lookups returned HTTP 404.
+- Do not run live issuance until the ten issuer/schema approvals are confirmed. No issuer requests have been submitted; that is a separate state-changing operation requiring an explicit go-ahead.
 - The live budget remains subject to the master prompt's per-milestone cap and `CREDENTIAL_BUDGET` hard stop.

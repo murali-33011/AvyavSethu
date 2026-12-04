@@ -9,7 +9,7 @@ let raw;
 try {
   raw = JSON.parse(await readFile(configPath, 'utf8'));
 } catch {
-  console.error('Preflight blocked: config/sethu.ids.json is missing or invalid. Obtain the provisioned 18-DID, 10-schema manifest from the SETHU team; do not create live identities here.');
+  console.error('Preflight blocked: config/sethu.ids.json is missing or invalid. Obtain the provisioned 15-DID, 10-schema manifest from the SETHU team; do not create live identities here.');
   process.exit(2);
 }
 const config = parseIdentityConfig(raw);

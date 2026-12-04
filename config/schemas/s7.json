@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "allocationRef": {
+      "type": "string"
+    },
+    "authorisationRef": {
+      "type": "string"
+    },
+    "caseRef": {
+      "type": "string"
+    },
+    "custodyLogHead": {
+      "type": "string"
+    },
+    "destinationDid": {
+      "type": "string"
+    },
+    "organId": {
+      "type": "string"
+    },
+    "organType": {
+      "enum": [
+        "Kidney"
+      ],
+      "type": "string"
+    },
+    "preservationLimits": {
+      "type": "string"
+    },
+    "retrievingSurgeonRefretrievingSurgeonRef": {
+      "type": "string"
+    },
+    "validUntil": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "caseRef",
+    "organId",
+    "organType",
+    "destinationDid",
+    "preservationLimits",
+    "validUntil",
+    "authorisationRef",
+    "allocationRef",
+    "retrievingSurgeonRefretrievingSurgeonRef",
+    "custodyLogHead"
+  ],
+  "type": "object",
+  "x-sethu-credential-type": "OrganPassport",
+  "x-sethu-disclosable": [
+    "retrievingSurgeonRefretrievingSurgeonRef"
+  ]
+}

@@ -1,0 +1,199 @@
+{
+  "sethuApiBase": "https://api.13-126-76-180.sslip.io",
+  "dids": {
+    "NOTTO_Issuer1": {
+      "did": "did:sethu:887e9e5f3176fe82ba918b573cd410a8",
+      "entity": "NOTTO",
+      "role": "issuer",
+      "subjectType": "Organization"
+    },
+    "GovVerifier_Issuer2": {
+      "did": "did:sethu:bc79a4df6dd020139eeca49d48828cef",
+      "entity": "Government Verifier / State AA",
+      "role": "issuer",
+      "subjectType": "Organization"
+    },
+    "HospitalH1_Issuer3": {
+      "did": "did:sethu:cc8a00a7b9ca22f5c2328c863e2c02bf",
+      "entity": "Hospital H1",
+      "role": "issuer",
+      "subjectType": "Organization"
+    },
+    "HospitalH2_Issuer4": {
+      "did": "did:sethu:e8fc9e1ba7745bb3713798869081670d",
+      "entity": "Hospital H2",
+      "role": "issuer",
+      "subjectType": "Organization"
+    },
+    "WitAudit_Issuer5": {
+      "did": "did:sethu:bde01df17859cd82628ccba4d0104262",
+      "entity": "Witness / Auditor",
+      "role": "issuer",
+      "subjectType": "Organization"
+    },
+    "Patient1": {
+      "did": "did:sethu:25a54fce8f9486b6ff6433ccd9876616",
+      "entity": "Patient 1",
+      "role": "holder",
+      "subjectType": "Human"
+    },
+    "Patient2": {
+      "did": "did:sethu:c00e33c2f2788b1d3689dff40f2e2823",
+      "entity": "Patient 2",
+      "role": "holder",
+      "subjectType": "Human"
+    },
+    "Patient3": {
+      "did": "did:sethu:e212f20c94fbd53c9fa3e452b1da2b2f",
+      "entity": "Patient 3",
+      "role": "holder",
+      "subjectType": "Human"
+    },
+    "Patient4": {
+      "did": "did:sethu:988df9ac0cc09b032b3e53936f413bfe",
+      "entity": "Patient 4",
+      "role": "holder",
+      "subjectType": "Human"
+    },
+    "Agent1": {
+      "did": "did:sethu:fd59c9116b375102e78d57ecc04b05b6",
+      "entity": "Agent 1 / Verifier",
+      "role": "verifier",
+      "subjectType": "NonHuman"
+    },
+    "Agent2": {
+      "did": "did:sethu:1c8a8e8e0c6292e8a1616d6e290e6171",
+      "entity": "Agent 2 / Verifier",
+      "role": "verifier",
+      "subjectType": "NonHuman"
+    },
+    "TransportOperator": {
+      "did": "did:sethu:ae35bf2f812988efe47dd88d721dbb73",
+      "entity": "Transport Operator",
+      "role": "holder",
+      "subjectType": "Organization"
+    },
+    "Guardian1": {
+      "did": "did:sethu:6e4c2929d767c9ea4de663c0969b29a0",
+      "entity": "Guardian 1",
+      "role": "holder",
+      "subjectType": "Human"
+    },
+    "Guardian3": {
+      "did": "did:sethu:65c5ac39d9ba83818c42d692c714a676",
+      "entity": "Guardian 3",
+      "role": "holder",
+      "subjectType": "Human"
+    },
+    "Guardian4": {
+      "did": "did:sethu:d147864637e97407b055d41f6827a892",
+      "entity": "Guardian 4",
+      "role": "holder",
+      "subjectType": "Human"
+    }
+  },
+  "schemas": {
+    "S1": {
+      "schemaId": "pledge.v1",
+      "issuer": "NOTTO_Issuer1",
+      "status": "expected-active"
+    },
+    "S2": {
+      "schemaId": "nominee.v1",
+      "issuer": "NOTTO_Issuer1",
+      "status": "expected-active"
+    },
+    "S3": {
+      "schemaId": "role-authorisation.v1",
+      "issuer": "GovVerifier_Issuer2",
+      "status": "expected-active"
+    },
+    "S4": {
+      "schemaId": "bsd-certification.v1",
+      "issuer": "HospitalH1_Issuer3",
+      "status": "expected-active"
+    },
+    "S5": {
+      "schemaId": "consent-decision.v1",
+      "issuer": "HospitalH1_Issuer3",
+      "status": "expected-active"
+    },
+    "S6": {
+      "schemaId": "gate.v1",
+      "issuer": "HospitalH1_Issuer3",
+      "status": "expected-active"
+    },
+    "S7": {
+      "schemaId": "organ-passport.v1",
+      "issuer": "HospitalH1_Issuer3",
+      "status": "expected-active"
+    },
+    "S8": {
+      "schemaId": "allocation-record.v1",
+      "issuer": "NOTTO_Issuer1",
+      "status": "expected-active"
+    },
+    "S9": {
+      "schemaId": "final-disposition.v1",
+      "issuer": "HospitalH2_Issuer4",
+      "status": "expected-active"
+    },
+    "S10": {
+      "schemaId": "audit-attestation.v1",
+      "issuer": "WitAudit_Issuer5",
+      "status": "expected-active"
+    }
+  },
+  "issuerApprovals": [
+    {
+      "issuer": "NOTTO_Issuer1",
+      "schema": "S1",
+      "status": "unconfirmed"
+    },
+    {
+      "issuer": "NOTTO_Issuer1",
+      "schema": "S2",
+      "status": "unconfirmed"
+    },
+    {
+      "issuer": "GovVerifier_Issuer2",
+      "schema": "S3",
+      "status": "unconfirmed"
+    },
+    {
+      "issuer": "HospitalH1_Issuer3",
+      "schema": "S4",
+      "status": "unconfirmed"
+    },
+    {
+      "issuer": "HospitalH1_Issuer3",
+      "schema": "S5",
+      "status": "unconfirmed"
+    },
+    {
+      "issuer": "HospitalH1_Issuer3",
+      "schema": "S6",
+      "status": "unconfirmed"
+    },
+    {
+      "issuer": "HospitalH1_Issuer3",
+      "schema": "S7",
+      "status": "unconfirmed"
+    },
+    {
+      "issuer": "NOTTO_Issuer1",
+      "schema": "S8",
+      "status": "unconfirmed"
+    },
+    {
+      "issuer": "HospitalH2_Issuer4",
+      "schema": "S9",
+      "status": "unconfirmed"
+    },
+    {
+      "issuer": "WitAudit_Issuer5",
+      "schema": "S10",
+      "status": "unconfirmed"
+    }
+  ]
+}
