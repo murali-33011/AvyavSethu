@@ -38,7 +38,7 @@ def create_app(
     if resolved_provider is None and cfg.agent_llm_mode == "on" and cfg.agents_llm_api_key:
         resolved_provider = GeminiProvider(api_key=cfg.agents_llm_api_key, model=cfg.gemini_model)
 
-    app = FastAPI(title="AVYAV SETHU Agents Service", version=cfg.contract_version)
+    app = FastAPI(title="AVYAV SETHU Agents Service", version=cfg.contract_version, telemetry={"logs": False})
     app.add_exception_handler(AgentServiceError, agent_service_error_handler)
     app.add_exception_handler(Exception, unhandled_error_handler)
 
