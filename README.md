@@ -1,4 +1,4 @@
-# AVYAV SETHU
+<h1 align="center">AVYAV SETHU</h1>
 
 **A SETHU-first, verifiable trust and workflow demonstration for the organ-donation and transplantation journey.**
 
@@ -6,7 +6,6 @@ AVYAV is built around one central idea: a high-stakes organ-donation workflow sh
 
 SETHU is the trust foundation of this project. AVYAV uses SETHU's decentralised identifiers (DIDs), registered credential schemas, issuer approvals, verifiable credentials, credential status, presentations, and verification APIs to model that cross-organisation trust. AVYAV supplies the case workflow, policy gates, local encrypted record handling, custody timeline, audit ledger, and operator console around that trust layer. It is not a replacement for SETHU, NOTTO, a hospital information system, or the judgement of authorised clinical and administrative personnel.
 
-> **Scope and safety:** This repository is a synthetic design and integration demonstration. Its four cases use fictional data. It is not a certified clinical, legal, allocation, or transplant-management system. It must not be used to make real patient-care or organ-allocation decisions.
 
 ## 1. The problem being addressed
 
