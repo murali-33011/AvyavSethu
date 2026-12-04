@@ -1,5 +1,8 @@
-import 'dotenv/config';
+import { config as loadDotenv } from 'dotenv';
+import { resolve } from 'node:path';
 import { z } from 'zod';
+loadDotenv({path:resolve(process.cwd(),'.env')});
+loadDotenv({path:resolve(process.cwd(),'../../.env')});
 
 const booleanString = z.enum(['true', 'false']).default('true').transform((v) => v === 'true');
 const schema = z.object({
@@ -9,14 +12,14 @@ const schema = z.object({
   SETHU_API_KEY: z.string().optional().default(''),
   DATABASE_URL: z.string().min(1),
   DATABASE_ADMIN_URL: z.string().min(1),
-  APP_DB_PASSWORD: z.string().min(1),
+  APP_DB_PASSWORD: z.string().min(16),
   AGENTS_MODE: z.enum(['stub', 'live']).default('stub'),
   AGENTS_BASE_URL: z.string().url().default('http://localhost:8100'),
-  AGENTS_SHARED_SECRET: z.string().min(1),
-  SIGNER_KEK: z.string().min(1),
-  PLEDGE_PSEUDONYM_KEY: z.string().min(1),
-  SESSION_SECRET: z.string().min(1),
-  PRESENTER_PIN: z.string().min(1),
+  AGENTS_SHARED_SECRET: z.string().min(32),
+  SIGNER_KEK: z.string().min(32),
+  PLEDGE_PSEUDONYM_KEY: z.string().min(32),
+  SESSION_SECRET: z.string().min(32),
+  PRESENTER_PIN: z.string().min(6),
   CREDENTIAL_BUDGET: z.coerce.number().int().positive().max(400).default(400),
   DEMO_ATTACKS_ENABLED: booleanString
 }).superRefine((v, ctx) => {

@@ -1,23 +1,44 @@
 # AVYAV SETHU
 
-Synthetic organ-donation trust and audit demonstration. This repository is under active milestone-based development; see `docs/BUILD_STATUS.md`.
+Synthetic organ-donation trust and audit demonstration. See `docs/BUILD_STATUS.md` for the honest milestone status and `docs/SETHU_PROVISIONING.md` for live identity/schema/issuer readiness.
 
 ## Prerequisites
 
 - Node.js 20+
 - pnpm 10+
-- Docker Engine/Desktop with Compose
+- Docker Engine with Compose
 
-## Environment
-
-Copy `.env.example` to `.env` and populate secrets locally. Never commit `.env`. The live SETHU integration uses **one team API key** for all configured DIDs; actor separation is performed by selecting the relevant DID, not by maintaining per-actor API keys.
-
-## Local infrastructure
+## Configure
 
 ```bash
-docker compose up -d postgres
-pnpm install
-pnpm secret-scan
+cp .env.example .env
 ```
 
-Automated tests and CI must use mock SETHU. Live issuance is quota-limited and must only be run deliberately by the owner.
+Set strong values for `APP_DB_PASSWORD`, `SIGNER_KEK` (32-byte hex or base64url), `PLEDGE_PSEUDONYM_KEY` (at least 32 bytes), `SESSION_SECRET` (at least 32 characters), `PRESENTER_PIN` (at least 6 characters) and `AGENTS_SHARED_SECRET` (at least 32 characters). Keep `.env` private. Do not put `SETHU_API_KEY` in a `NEXT_PUBLIC_*` variable.
+
+The local Compose stack forces `SETHU_MODE=mock`; it does not issue live credentials. Mock credentials are clearly labelled and use synthetic data.
+
+## Start the full local stack
+
+```bash
+pnpm install
+pnpm secret-scan
+docker compose up --build
+```
+
+Open `http://localhost:3000`. The API is on `http://localhost:8081`; Postgres is on `localhost:5432`. Compose runs migrations and creates the restricted `avyav_app` database role before starting the API. Once the stack is healthy, run `pnpm docker:smoke` to exercise all four synthetic scenarios and the read-only inspector endpoints.
+
+## Run checks
+
+```bash
+pnpm -r typecheck
+pnpm -r test
+pnpm -r build
+pnpm secret-scan
+pnpm contract:test
+pnpm audit --audit-level high
+```
+
+## Live SETHU
+
+Live operations are intentionally fail-closed. Before enabling them, all ten issuer/schema pairs are Approved, but the successful credential issue/read-back and presentation verification paths must pass end-to-end tests before live writes are enabled. Never create replacement DIDs or schemas from this repository. Use `pnpm sethu:preflight` for a deliberate authenticated preflight; it performs read-only checks and can make multiple API requests.

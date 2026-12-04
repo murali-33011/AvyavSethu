@@ -12,13 +12,38 @@ services:
       timeout: 3s
       retries: 20
     volumes: ["postgres_data:/var/lib/postgresql/data"]
-  agents-stub:
+  api:
     build:
       context: .
-      dockerfile: services/agents-stub/Dockerfile
+      dockerfile: apps/api/Dockerfile
+    env_file: .env
     environment:
-      PORT: 8100
-      AGENTS_SHARED_SECRET: dev-only-secret
-    ports: ["8100:8100"]
+      NODE_ENV: development
+      PORT: 8080
+      SETHU_MODE: mock
+      SETHU_API_KEY: ""
+      DATABASE_URL: postgresql://avyav_app:${APP_DB_PASSWORD}@postgres:5432/avyav
+      DATABASE_ADMIN_URL: postgresql://postgres:local-dev-only@postgres:5432/avyav
+    command: ["sh", "-c", "pnpm --filter @avyav/api db:migrate && pnpm --filter @avyav/api start"]
+    ports: ["8081:8080"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    depends_on:
+      postgres:
+        condition: service_healthy
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    environment:
+      NODE_ENV: production
+      API_INTERNAL_BASE: http://api:8080
+    ports: ["3000:3000"]
+    depends_on:
+      api:
+        condition: service_healthy
 volumes:
   postgres_data:

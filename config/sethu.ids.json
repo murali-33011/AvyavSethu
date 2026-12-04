@@ -25,12 +25,6 @@
       "role": "issuer",
       "subjectType": "Organization"
     },
-    "WitAudit_Issuer5": {
-      "did": "did:sethu:bde01df17859cd82628ccba4d0104262",
-      "entity": "Witness / Auditor",
-      "role": "issuer",
-      "subjectType": "Organization"
-    },
     "Patient1": {
       "did": "did:sethu:25a54fce8f9486b6ff6433ccd9876616",
       "entity": "Patient 1",
@@ -90,6 +84,12 @@
       "entity": "Guardian 4",
       "role": "holder",
       "subjectType": "Human"
+    },
+    "D6": {
+      "did": "did:sethu:bde01df17859cd82628ccba4d0104262",
+      "entity": "Wit/Audit_Issuer5 (Witness / Auditor)",
+      "role": "issuer",
+      "subjectType": "Organization"
     }
   },
   "schemas": {
@@ -140,7 +140,7 @@
     },
     "S10": {
       "schemaId": "audit-attestation.v1",
-      "issuer": "WitAudit_Issuer5",
+      "issuer": "D6",
       "status": "expected-active"
     }
   },
@@ -148,52 +148,52 @@
     {
       "issuer": "NOTTO_Issuer1",
       "schema": "S1",
-      "status": "unconfirmed"
+      "status": "Approved"
     },
     {
       "issuer": "NOTTO_Issuer1",
       "schema": "S2",
-      "status": "unconfirmed"
+      "status": "Approved"
     },
     {
       "issuer": "GovVerifier_Issuer2",
       "schema": "S3",
-      "status": "unconfirmed"
+      "status": "Approved"
     },
     {
       "issuer": "HospitalH1_Issuer3",
       "schema": "S4",
-      "status": "unconfirmed"
+      "status": "Approved"
     },
     {
       "issuer": "HospitalH1_Issuer3",
       "schema": "S5",
-      "status": "unconfirmed"
+      "status": "Approved"
     },
     {
       "issuer": "HospitalH1_Issuer3",
       "schema": "S6",
-      "status": "unconfirmed"
+      "status": "Approved"
     },
     {
       "issuer": "HospitalH1_Issuer3",
       "schema": "S7",
-      "status": "unconfirmed"
+      "status": "Approved"
     },
     {
       "issuer": "NOTTO_Issuer1",
       "schema": "S8",
-      "status": "unconfirmed"
+      "status": "Approved"
     },
     {
       "issuer": "HospitalH2_Issuer4",
       "schema": "S9",
-      "status": "unconfirmed"
+      "status": "Approved"
     },
     {
-      "issuer": "WitAudit_Issuer5",
+      "issuer": "D6",
       "schema": "S10",
-      "status": "unconfirmed"
+      "status": "Approved"
     }
   ]
 }

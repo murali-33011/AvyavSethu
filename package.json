@@ -16,12 +16,20 @@
     "db:generate": "pnpm --filter @avyav/api db:generate",
     "db:migrate": "pnpm --filter @avyav/api db:migrate",
     "sethu:preflight": "tsx scripts/sethu-preflight.mjs",
-    "sethu:smoke": "tsx scripts/sethu-smoke.mjs"
+    "sethu:smoke": "tsx scripts/sethu-smoke.mjs",
+    "dev:web": "pnpm --filter @avyav/web dev",
+    "dev:api": "pnpm --filter @avyav/api dev",
+    "docker:smoke": "node scripts/docker-smoke.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3",
     "tsx": "^4.20.6",
     "vitest": "^4.0.15",
     "@types/node": "^22.10.2"
+  },
+  "pnpm": {
+    "overrides": {
+      "postcss": "^8.5.23"
+    }
   }
 }
