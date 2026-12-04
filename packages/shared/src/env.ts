@@ -1,0 +1,35 @@
+import 'dotenv/config';
+import { z } from 'zod';
+
+const booleanString = z.enum(['true', 'false']).default('true').transform((v) => v === 'true');
+const schema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  SETHU_MODE: z.enum(['live', 'mock', 'record', 'replay']).default('live'),
+  SETHU_API_BASE: z.string().url(),
+  SETHU_API_KEY: z.string().optional().default(''),
+  DATABASE_URL: z.string().min(1),
+  DATABASE_ADMIN_URL: z.string().min(1),
+  APP_DB_PASSWORD: z.string().min(1),
+  AGENTS_MODE: z.enum(['stub', 'live']).default('stub'),
+  AGENTS_BASE_URL: z.string().url().default('http://localhost:8100'),
+  AGENTS_SHARED_SECRET: z.string().min(1),
+  SIGNER_KEK: z.string().min(1),
+  PLEDGE_PSEUDONYM_KEY: z.string().min(1),
+  SESSION_SECRET: z.string().min(1),
+  PRESENTER_PIN: z.string().min(1),
+  CREDENTIAL_BUDGET: z.coerce.number().int().positive().max(400).default(400),
+  DEMO_ATTACKS_ENABLED: booleanString
+}).superRefine((v, ctx) => {
+  if (v.SETHU_MODE === 'live' && !v.SETHU_API_KEY) ctx.addIssue({ code: 'custom', path: ['SETHU_API_KEY'], message: 'Required when SETHU_MODE=live' });
+  if (v.NODE_ENV === 'production' && v.SETHU_MODE === 'live' && !v.PRESENTER_PIN) ctx.addIssue({ code: 'custom', path: ['PRESENTER_PIN'], message: 'Required in production' });
+});
+
+export type AppEnv = z.infer<typeof schema>;
+export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
+  const parsed = schema.safeParse(source);
+  if (!parsed.success) {
+    const missing = [...new Set(parsed.error.issues.map((i) => i.path.join('.')))].join(', ');
+    throw new Error(`Invalid environment configuration. Check: ${missing}`);
+  }
+  return parsed.data;
+}

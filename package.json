@@ -1,0 +1,25 @@
+{
+  "name": "avyav-sethu",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@10.24.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "lint": "pnpm -r lint",
+    "secret-scan": "node scripts/secret-scan.mjs",
+    "contract:test": "node scripts/contract-test.mjs",
+    "db:generate": "pnpm --filter @avyav/api db:generate",
+    "db:migrate": "pnpm --filter @avyav/api db:migrate"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "tsx": "^4.20.6",
+    "vitest": "^4.0.15",
+    "@types/node": "^22.10.2"
+  }
+}
