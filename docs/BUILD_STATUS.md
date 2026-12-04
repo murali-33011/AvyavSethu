@@ -1,60 +1,70 @@
-# Build status — AVYAV SETHU demo
+# AVYAV SETHU build status
 
-## Scope boundary
+## Current implementation direction
 
-This implementation covers the demo website, backend, data model, cryptography, SETHU integration and deterministic scenario rules. The separate agent service and agentic workflows belong to Preethi and are out of scope. Do not edit `services/agents-stub` or implement AGT-1/AGT-2. The existing stub is preserved unchanged.
+The repository now targets the real SETHU API in the application runtime. The four demo scenarios remain synthetic AVYAV workflow demonstrations. Live SETHU credential writes are independently gated and remain disabled until the controlled acceptance test is explicitly approved.
 
-## M0 — repository foundation
+## Verified platform provisioning
 
-Implemented: pnpm monorepo, TypeScript configuration, Zod environment loader, secret redaction/scanning, PostgreSQL 16 Compose service, migration baseline and CI foundation. `.env` is ignored and not committed. The single team SETHU API key is server-side only.
+- Exactly 15 supplied DIDs, D1-D15. No additional DIDs are to be created.
+- Ten registered schemas, from `pledge.v1` through `audit-attestation.v1`.
+- Ten issuer/schema approvals.
+- The last documented read-only preflight passed all 36 checks on 2026-12-04.
+- Do not re-provision identities, schemas or issuer approvals unless a fresh read-only check proves a specific item is no longer valid.
 
-## M1 — SETHU client and cryptographic base (partial)
+## Real SETHU integration in the working tree
 
-Implemented:
-- Live REST client with HTTPS enforcement, redirect rejection, request timeout, token-bucket pacing, `Retry-After` handling, 401 stop and `KEY_PAUSED` circuit breaker.
-- Read-only smoke and preflight scripts; live DID/schema/issuer status recorded in `docs/SETHU_PROVISIONING.md`.
-- Live schema JSON documents match all ten supplied schema files exactly. Use actual IDs `pledge.v1` through `audit-attestation.v1`; never mutate the registered schemas.
-- Ten issuer requests submitted once. A fresh live read-only preflight on 2026-12-04 confirmed all ten issuer/schema pairs are Approved.
-- The production roster is complete at exactly D1-D15; all 15 supplied DIDs resolve. There are no D16-D18 requirements. Three additional generic/warm-up wallet entries are outside the production roster.
-- RFC 8785 canonical JSON, domain-separated salted SHA-256, document hashing, HMAC pledge pseudonyms, Ed25519 detached signatures, one-time nonce helpers.
-- Explicit Ed25519 mock credential adapter, mock selective disclosure/presentation and replay protection; record/replay fixture tape hashes requests and never records raw request bodies.
+- The SETHU client implements authenticated schema and issuer lookups, credential issuance, authoritative credential read-back, status lookup, presentation creation, verification, and status operations.
+- Credential issuance checks the current live schema and issuer status before the write.
+- The application verifies the returned credential ID, issuer, holder, schema, compact credential, claims, cryptographic verification report and authoritative revocation/suspension state before recording a credential as verified locally.
+- SETHU write calls are not automatically retried. A durable idempotency record is committed before issuance. Ambiguous outcomes are marked for reconciliation and cannot be resubmitted using a new key through the same attempt.
+- Real presentations are verified by SETHU against the generated nonce and audience before being recorded.
+- Real status changes update local state only after SETHU returns authoritative status.
+- `SETHU_MODE=live` is the configured local runtime mode. `SETHU_ISSUANCE_ENABLED`, `SETHU_PRESENTATIONS_ENABLED` and `SETHU_STATUS_WRITES_ENABLED` remain `false` by default. Do not enable them before explicit approval and acceptance testing.
+- Read-only `/api/system/preflight` checks the live 15-DID roster, ten active schemas and ten issuer approvals.
 
-Not complete: the live issue/presentation/verify/read-back adapter remains disabled until a real valid credential and selective presentation pass the live SETHU verification contract end-to-end. All 36 read-only preflight checks now pass. Mock output is labelled `AVYAV-MOCK` and is not represented as SETHU.
+## Agent integration in the working tree
 
-## M2 — data engine and persistence (partial)
+- Preethi's AGT-1 and AGT-2 FastAPI service is included in Compose.
+- The API calls `/v1/run` using the service's timestamped HMAC-SHA256 contract and validates request correlation, agent/trigger identity, advisory status and required response collections.
+- Agent execution metadata and hashes are written to `agent_runs`.
+- Deterministic agent mode is the default. The agent container receives only `AGENTS_SHARED_SECRET`; it does not receive the SETHU key, database credentials, vault keys or session secrets.
+- Agent results are advisory only. They cannot issue, revoke or suspend credentials, change case state, approve allocation or replace an authorised human.
+- All 14 documented triggers remain implemented in the agent service. The console currently exposes an AGT-1 instruction review and AGT-2 audit summary action. AGT-2 context is enriched from case-specific custody events and S10 audit credentials when available. Full trigger-to-workflow orchestration remains to be completed and tested.
 
-Implemented:
-- PostgreSQL domain migration for cases, actors, registry, roster/trust leaves, signer keys, write-once encrypted vault objects, forms/signatures, credential index, nonces, presentations, custody, append-only ledger, checkpoints, alerts, findings, agent-run metadata, SETHU call traces and credential budget.
-- `avyav_app` least-privilege role creation and grants; vault objects reject UPDATE/DELETE; ledger entries reject UPDATE/DELETE.
-- AES-256-GCM vault primitive with authenticated associated data; random per-record salts stored off-chain.
-- Deterministic case-transition guard, ledger hash-chain verification, Merkle root, custody-chain checks, BSD/Form 10, kinship, Form 8 tamper, lab attestation, discard and allocation helpers.
-- Fastify API for case creation/transitions, encrypted record commitment, mock credential issue/read-back, nonce-bound mock presentation, mock status changes and ledger verification. API requires presenter PIN for state-changing actions and has a per-IP rate limit.
-- Next.js operations console with case register, workflow, proof trace and mock data-path/credential lab.
-- Docker Compose API/web/Postgres services and local migration runner.
+## Four demo scenarios
 
-Remaining M2 work: full actor/permission enforcement, Merkle inclusion proofs/checkpoints, signer-key lifecycle and broader integration tests. The custody event API and write-once form APIs are present; scenario-specific controls are now wired for S1/S3/S4 kinship evidence, S2 withdrawal, S3 lab ineligibility and S4 Form 8 integrity review. These controls run only in MOCK mode and expose their simulated nature.
+- S1: standard donation pathway.
+- S2: consent withdrawal and human alerts.
+- S3: coded medical ineligibility and gate review.
+- S4: Form 8 integrity breach and tamper detection.
 
-## M3–M7 — partial / remaining
+These are synthetic workflow cases, not claims of actual clinical or legal decisions. Local scenario rules operate independently of SETHU mode. If a scenario requires revoking an actual live SETHU credential, the operation is blocked unless the separate status-write gate is explicitly enabled.
 
-- M3: S1 mock issue/read-back/selective presentation and proof trace exist; complete the full S1 actor/claim lifecycle and verify-report UX.
-- M4: S4 Form 8 encrypted commitment and tamper detection are wired; complete Hash Lab visualisation, durable alert fan-out and review workflow.
-- M5: S2 withdrawal timing and S3 lab-ineligibility controls are wired; complete real detached-signature verification against the S3 trust list, duplicate-evidence checks, guardian consent credential lifecycle and end-to-end scenario assertions.
-- M6: The console now exposes read-only Trust Registry, Credential/Presentation inspectors, a mock Verify Report, Ledger Explorer and Custody View. Alert/finding review, checkpoint/Merkle inclusion proof display and richer role-scoped access controls remain.
-- M7: Complete Demo mode, attack bar, presenter mode, replay fixtures, production hardening and deployment verification.
+## Verification completed in this integration pass
 
-## Verification
+- TypeScript typechecks passed across the web, API, shared package and SETHU client.
+- All 50 JavaScript/TypeScript tests passed (web 2, shared 25, SETHU client 15, API 5, retained stub 3).
+- All 50 AGT-1/AGT-2 Python tests passed.
+- Production builds passed for the web and API.
+- Secret scan and Compose configuration validation passed.
+- Docker Compose built and started Postgres, the non-root agent service, API and web. Migration `0004_live_integrations.sql` applied successfully.
+- Live-mode Docker smoke passed: all 36 read-only SETHU preflight checks, all 15 DIDs, ten active schemas, ten approved issuer/schema pairs, S1-S4 synthetic scenarios, authenticated AGT-1 and AGT-2 calls, ledger integrity, and the three live write gates remaining closed.
+- Container boundary check confirmed the API has the SETHU key while the agent container does not receive the SETHU key, database URL or signer key.
+- Web returned HTTP 200 and the four case cards were present in the rendered page.
 
-Latest clean temporary-checkout run:
-- Typechecks passed for web, API, shared, SETHU client and unchanged agent stub.
-- Tests passed in the latest full run: shared 25, SETHU client 14, API 5, web 2, existing agent stub 3 (49 total, including two production identity-manifest contract tests).
-- Production builds passed for web and API plus shared/client/stub packages.
-- Local PostgreSQL migrations `0001_initial.sql` and `0002_domain.sql` applied successfully; the restricted `avyav_app` role could connect.
-- Live API smoke against local Postgres passed: case creation and transitions, failed 3-of-4 gate moved the case to Held, encrypted vault insert, mock S1 credential schema validation/read-back, selective presentation, and ledger verification.
-- Database trigger tests confirmed vault UPDATE and ledger UPDATE are rejected.
-- Tests/builds run from `/tmp` because the mounted repository filesystem blocks pnpm symlink creation (`EPERM`).
+## Remaining engineering and verification work
 
-## Live safety status
+- Run TypeScript typechecks, unit tests and production builds after the integration changes.
+- Run Python agent tests and API-to-agent HMAC integration smoke.
+- Build and start the Compose stack, apply migration `0004_live_integrations.sql`, and run the read-only live SETHU preflight through the application.
+- Verify all four scenario flows against the live-mode API without creating live credentials.
+- Review live SETHU credential response claim shape and presentation binding behavior against the actual service. The code is based on the published OpenAPI contract, but successful live issue/read-back/presentation acceptance has not yet been demonstrated.
+- Complete full agent trigger orchestration, role/permission enforcement, alert review workflows, Merkle inclusion proofs/checkpoints, signer-key lifecycle and broader security review.
+- Refine the interface after the integration tests pass.
 
-The SETHU production roster is D1-D15 only; there are no D16-D18 requirements. The live readiness check enforces the 15-DID manifest.
+## Safety status
 
-Live issuance is not enabled. The production DID roster D1-D15 is complete. All ten issuer/schema pairs now pass live read-only preflight. The `/v1/verify` response envelope was confirmed with an invalid synthetic token, but successful credential/presentation verification still needs an end-to-end test before live writes are enabled. No live credentials or presentations were issued. All sample data is synthetic. This is a design demonstration, not a legal/clinical system or a DPDP compliance claim.
+No live credential has been issued by this integration work. Live credential issuance, presentation creation and status changes are disabled. Synthetic data only. Do not send real patient information to SETHU or the agent service during acceptance testing. A failed or timed-out SETHU issuance must be reconciled before any retry.
+
+This project is a design demonstration, not a certified clinical, legal or production transplant-management system. Human authority and applicable institutional processes remain mandatory.

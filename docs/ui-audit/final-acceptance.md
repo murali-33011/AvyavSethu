@@ -13,7 +13,7 @@
 - Web Next.js production build and type check: passed.
 - API tests: 7 passed, including repeated invalid PIN and subsequent correct PIN acceptance.
 - Runtime PIN check: 12 invalid attempts returned HTTP 401; the correct PIN then returned HTTP 200.
-- Runtime health: API healthy, database connected, local Compose mode `mock`.
+- Runtime health: API healthy, database connected, local Compose mode `live`; issuance, presentation and status-write gates remain `false` in `.env`.
 - Web HTTP checks: port 3000 returned 200; port 8000 returned 200.
 - Browser viewport audit: no page-level horizontal or vertical overflow at 1920×900 or 1366×650 for Case Operations, Trust Registry, Credential Inspector, Ledger Explorer or Custody View. Inner data lists remain independently scrollable.
 - Compose configuration validation and `git diff --check`: passed.

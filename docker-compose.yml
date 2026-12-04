@@ -20,8 +20,12 @@ services:
     environment:
       NODE_ENV: development
       PORT: 8080
-      SETHU_MODE: mock
-      SETHU_API_KEY: ""
+      SETHU_MODE: ${SETHU_MODE:-live}
+      SETHU_ISSUANCE_ENABLED: ${SETHU_ISSUANCE_ENABLED:-false}
+      SETHU_STATUS_WRITES_ENABLED: ${SETHU_STATUS_WRITES_ENABLED:-false}
+      SETHU_PRESENTATIONS_ENABLED: ${SETHU_PRESENTATIONS_ENABLED:-false}
+      AGENTS_MODE: live
+      AGENTS_BASE_URL: http://agents:8100
       DATABASE_URL: postgresql://avyav_app:${APP_DB_PASSWORD}@postgres:5432/avyav
       DATABASE_ADMIN_URL: postgresql://postgres:local-dev-only@postgres:5432/avyav
     command: ["sh", "-c", "pnpm --filter @avyav/api db:migrate && pnpm --filter @avyav/api start"]
@@ -34,6 +38,22 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      agents:
+        condition: service_healthy
+  agents:
+    build:
+      context: services/agents
+      dockerfile: Dockerfile
+    environment:
+      PORT: 8100
+      AGENT_LLM_MODE: off
+      AGENTS_SHARED_SECRET: ${AGENTS_SHARED_SECRET:?AGENTS_SHARED_SECRET is required}
+    expose: ["8100"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8100/healthz')"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
   web:
     build:
       context: .

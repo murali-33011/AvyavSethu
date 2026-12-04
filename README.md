@@ -27,7 +27,7 @@ cp .env.example .env
 
 Then edit `.env` and set the required values: `APP_DB_PASSWORD`, `SIGNER_KEK` (32-byte hex or base64url), `PLEDGE_PSEUDONYM_KEY` (at least 32 bytes), `SESSION_SECRET` (at least 32 characters), `PRESENTER_PIN` (at least 6 characters) and `AGENTS_SHARED_SECRET` (at least 32 characters). Keep `.env` private and never commit it. Do not put `SETHU_API_KEY` in a `NEXT_PUBLIC_*` variable.
 
-The local Compose stack forces `SETHU_MODE=mock` and clears the SETHU API key inside the API container. Local startup does not issue live credentials or write to SETHU. Use synthetic demonstration data only.
+The local Compose stack uses `SETHU_MODE=live` for read-only preflight, schema/issuer checks and real verification paths. Live credential issuance, presentation creation and status changes remain independently locked by default. Keep `SETHU_ISSUANCE_ENABLED`, `SETHU_STATUS_WRITES_ENABLED` and `SETHU_PRESENTATIONS_ENABLED` set to `false`. The four case scenarios use synthetic data and local deterministic AVYAV rules.
 
 ### 3. Build and start the full stack
 
@@ -41,7 +41,7 @@ Wait until the services are healthy:
 docker compose ps
 ```
 
-Compose runs database migrations and creates the restricted `avyav_app` database role before the API starts.
+Compose runs database migrations and creates the restricted `avyav_app` database role before the API starts. The authenticated agents service is also started and health-checked before the API.
 
 Open the website at **http://localhost:3000**. The web container also publishes guest port `8000` for VirtualBox NAT forwarding, so a Windows host rule `127.0.0.1:8000` → Kali guest `10.0.2.15:8000` opens the same site at **http://localhost:8000**. The API is available at `http://localhost:8081`; Postgres is on `localhost:5432`. The presenter PIN is the value of `PRESENTER_PIN` in the supplied `.env` file.
 
@@ -77,7 +77,7 @@ pnpm secret-scan
 pnpm docker:smoke
 ```
 
-The smoke test exercises all four synthetic scenarios and the read-only inspector endpoints.
+The smoke test exercises the live read-only SETHU preflight, agent HMAC integration and disabled-write safety gates. It does not issue, revoke, suspend or reinstate a credential.
 
 ## Run checks
 
