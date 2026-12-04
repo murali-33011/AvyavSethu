@@ -1,0 +1,65 @@
+[
+  {
+    "label": "cases",
+    "innerWidth": 1920,
+    "innerHeight": 900,
+    "scrollHeight": 900,
+    "scrollWidth": 1920,
+    "bodyScrollHeight": 900,
+    "bodyScrollWidth": 1920,
+    "verticalOverflow": false,
+    "horizontalOverflow": false
+  },
+  {
+    "label": "registry",
+    "innerWidth": 1920,
+    "innerHeight": 900,
+    "scrollHeight": 900,
+    "scrollWidth": 1920,
+    "bodyScrollHeight": 900,
+    "bodyScrollWidth": 1920,
+    "verticalOverflow": false,
+    "horizontalOverflow": false
+  },
+  {
+    "label": "credentials",
+    "innerWidth": 1920,
+    "innerHeight": 900,
+    "scrollHeight": 900,
+    "scrollWidth": 1920,
+    "bodyScrollHeight": 900,
+    "bodyScrollWidth": 1920,
+    "verticalOverflow": false,
+    "horizontalOverflow": false
+  },
+  {
+    "label": "ledger",
+    "innerWidth": 1920,
+    "innerHeight": 900,
+    "scrollHeight": 900,
+    "scrollWidth": 1920,
+    "bodyScrollHeight": 900,
+    "bodyScrollWidth": 1920,
+    "verticalOverflow": false,
+    "horizontalOverflow": false
+  },
+  {
+    "label": "custody",
+    "innerWidth": 1920,
+    "innerHeight": 900,
+    "scrollHeight": 900,
+    "scrollWidth": 1920,
+    "bodyScrollHeight": 900,
+    "bodyScrollWidth": 1920,
+    "verticalOverflow": false,
+    "horizontalOverflow": false
+  },
+  {
+    "tooltipAudit": {
+      "tooltipTargets": 9,
+      "missingTooltipKeys": 0,
+      "tooltipBubbles": 11,
+      "focusTooltipVisible": false
+    }
+  }
+]

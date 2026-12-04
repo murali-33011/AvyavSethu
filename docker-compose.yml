@@ -61,7 +61,9 @@ services:
     environment:
       NODE_ENV: production
       API_INTERNAL_BASE: http://api:8080
-    ports: ["3000:3000"]
+    ports:
+      - "3000:3000"
+      - "8000:3000" # VirtualBox NAT forwarding: host 8000 -> guest 8000 -> web 3000
     depends_on:
       api:
         condition: service_healthy
