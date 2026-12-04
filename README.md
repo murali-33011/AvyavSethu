@@ -2,31 +2,82 @@
 
 Synthetic organ-donation trust and audit demonstration. See `docs/BUILD_STATUS.md` for the honest milestone status and `docs/SETHU_PROVISIONING.md` for live identity/schema/issuer readiness.
 
-## Prerequisites
+## Run locally after a fresh clone
 
-- Node.js 20+
-- pnpm 10+
-- Docker Engine with Compose
+### Prerequisites
 
-## Configure
+- Git
+- Docker Desktop with the WSL 2 backend on Windows, or Docker Engine with the Compose v2 plugin on Linux/macOS
+- No host-installed Node.js or pnpm is required to start the website. The Docker images install the app dependencies and build the services.
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/murali-33011/AvyavSethu.git
+cd AvyavSethu
+```
+
+### 2. Add the environment file
+
+Place the supplied `.env` file in the repository root, beside `docker-compose.yml`. If you are creating your own local configuration instead, start with:
 
 ```bash
 cp .env.example .env
 ```
 
-Set strong values for `APP_DB_PASSWORD`, `SIGNER_KEK` (32-byte hex or base64url), `PLEDGE_PSEUDONYM_KEY` (at least 32 bytes), `SESSION_SECRET` (at least 32 characters), `PRESENTER_PIN` (at least 6 characters) and `AGENTS_SHARED_SECRET` (at least 32 characters). Keep `.env` private. Do not put `SETHU_API_KEY` in a `NEXT_PUBLIC_*` variable.
+Then edit `.env` and set the required values: `APP_DB_PASSWORD`, `SIGNER_KEK` (32-byte hex or base64url), `PLEDGE_PSEUDONYM_KEY` (at least 32 bytes), `SESSION_SECRET` (at least 32 characters), `PRESENTER_PIN` (at least 6 characters) and `AGENTS_SHARED_SECRET` (at least 32 characters). Keep `.env` private and never commit it. Do not put `SETHU_API_KEY` in a `NEXT_PUBLIC_*` variable.
 
-The local Compose stack forces `SETHU_MODE=mock`; it does not issue live credentials. Mock credentials are clearly labelled and use synthetic data.
+The local Compose stack forces `SETHU_MODE=mock` and clears the SETHU API key inside the API container. Local startup does not issue live credentials or write to SETHU. Use synthetic demonstration data only.
 
-## Start the full local stack
+### 3. Build and start the full stack
+
+```bash
+docker compose up --build -d
+```
+
+Wait until the services are healthy:
+
+```bash
+docker compose ps
+```
+
+Compose runs database migrations and creates the restricted `avyav_app` database role before the API starts.
+
+Open the website at **http://localhost:3000**. The web container also publishes guest port `8000` for VirtualBox NAT forwarding, so a Windows host rule `127.0.0.1:8000` → Kali guest `10.0.2.15:8000` opens the same site at **http://localhost:8000**. The API is available at `http://localhost:8081`; Postgres is on `localhost:5432`. The presenter PIN is the value of `PRESENTER_PIN` in the supplied `.env` file.
+
+On Windows, run these commands in PowerShell instead of the Bash commands above:
+
+```powershell
+git clone https://github.com/murali-33011/AvyavSethu.git
+Set-Location AvyavSethu
+# Copy the supplied private .env file into this folder, beside docker-compose.yml.
+# If you do not have one, create a template with: Copy-Item .env.example .env
+docker compose up --build -d
+docker compose ps
+```
+
+If port 3000 is already in use on a native host, change `3000:3000` in `docker-compose.yml` to an unused host port such as `3001:3000`, then run `docker compose up -d` again and open `http://localhost:3001`. Keep the `8000:3000` mapping if you use the VirtualBox forwarding rule above.
+
+### 4. View logs or stop the stack
+
+```bash
+docker compose logs -f web api
+docker compose down
+```
+
+`docker compose down` keeps the database volume. To permanently delete the local database and all local demo records as well, use `docker compose down -v`.
+
+### 5. Optional smoke test
+
+If Node.js 20+ and pnpm 10+ are installed on the host, run:
 
 ```bash
 pnpm install
 pnpm secret-scan
-docker compose up --build
+pnpm docker:smoke
 ```
 
-Open `http://localhost:3000`. The API is on `http://localhost:8081`; Postgres is on `localhost:5432`. Compose runs migrations and creates the restricted `avyav_app` database role before starting the API. Once the stack is healthy, run `pnpm docker:smoke` to exercise all four synthetic scenarios and the read-only inspector endpoints.
+The smoke test exercises all four synthetic scenarios and the read-only inspector endpoints.
 
 ## Run checks
 
