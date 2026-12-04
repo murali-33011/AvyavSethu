@@ -1,0 +1,52 @@
+{
+  "contractVersion": "1.0",
+  "manifestVersion": "1.0.0",
+  "advisory": true,
+  "agents": [
+    {
+      "id": "AGT-1",
+      "name": "Compliance Agent",
+      "didRole": "D14",
+      "triggers": [
+        "a1.s3_expiry_watch",
+        "a1.form10_check",
+        "a1.form8_completeness",
+        "a1.pregate_report",
+        "a1.withdrawal_objection_check",
+        "a1.ineligibility_watch",
+        "a1.revocation_propagation_check",
+        "a1.lab_attestation_structure",
+        "a1.tamper_note",
+        "a1.instruction"
+      ]
+    },
+    {
+      "id": "AGT-2",
+      "name": "Custody & Audit Agent",
+      "didRole": "D15",
+      "triggers": [
+        "a2.dispatch_window",
+        "a2.transport_monitor",
+        "a2.conservation_check",
+        "a2.compile_audit_trail"
+      ]
+    }
+  ],
+  "triggers": [
+    "a1.s3_expiry_watch",
+    "a1.form10_check",
+    "a1.form8_completeness",
+    "a1.pregate_report",
+    "a1.withdrawal_objection_check",
+    "a1.ineligibility_watch",
+    "a1.revocation_propagation_check",
+    "a1.lab_attestation_structure",
+    "a1.tamper_note",
+    "a1.instruction",
+    "a2.dispatch_window",
+    "a2.transport_monitor",
+    "a2.conservation_check",
+    "a2.compile_audit_trail"
+  ]
+}
+

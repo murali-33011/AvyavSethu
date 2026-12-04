@@ -22,3 +22,8 @@ jobs:
       - run: corepack pnpm -r typecheck
       - run: corepack pnpm -r test
       - run: corepack pnpm -r build
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r services/agents/requirements.txt
+      - run: python -m pytest -q services/agents/tests
