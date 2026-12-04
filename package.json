@@ -14,7 +14,9 @@
     "secret-scan": "node scripts/secret-scan.mjs",
     "contract:test": "node scripts/contract-test.mjs",
     "db:generate": "pnpm --filter @avyav/api db:generate",
-    "db:migrate": "pnpm --filter @avyav/api db:migrate"
+    "db:migrate": "pnpm --filter @avyav/api db:migrate",
+    "sethu:preflight": "tsx scripts/sethu-preflight.mjs",
+    "sethu:smoke": "tsx scripts/sethu-smoke.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9.3",

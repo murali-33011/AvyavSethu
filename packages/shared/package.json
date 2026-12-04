@@ -6,7 +6,8 @@
   "exports": {
     "./env": "./src/env.ts",
     "./redact": "./src/redact.ts",
-    "./canonical": "./src/canonical.ts"
+    "./canonical": "./src/canonical.ts",
+    "./crypto": "./src/crypto.ts"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",

@@ -1,0 +1,15 @@
+{
+  "name": "@avyav/sethu-client",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts", "./preflight": "./src/preflight.ts" },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run src",
+    "lint": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": { "@avyav/shared": "workspace:*", "zod": "^4.1.12" },
+  "devDependencies": { "typescript": "^5.9.3", "vitest": "^4.0.15", "@types/node": "^22.10.2" }
+}
