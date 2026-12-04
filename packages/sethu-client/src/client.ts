@@ -133,8 +133,14 @@ export class SethuClient {
   issueCredential(input: { issuer_did: string; schema_id: string; holder_did: string; claims: Record<string, unknown>; valid_until?: string }) {
     return this.request<{ credential_id: string; credential: string; format?: string }>('POST', '/v1/credentials', input);
   }
+  getCredential(credentialId: string) {
+    return this.request<{ credential_id: string; format: string; issuer_did: string; holder_did: string; schema_id: string; credential: string; status: { revocation: unknown; suspension: unknown }; created_at: number }>('GET', `/v1/credentials/${encodeURIComponent(credentialId)}`);
+  }
+  getCredentialStatus(credentialId: string) {
+    return this.request<{ revoked: boolean; suspended: boolean }>('GET', `/v1/credentials/${encodeURIComponent(credentialId)}/status`);
+  }
   createPresentation(input: { credential_id: string; holder_did: string; disclose: string[]; nonce: string; audience: string }) {
-    return this.request<{ presentation: string; format?: string }>('POST', '/v1/presentations', input);
+    return this.request<{ presentation: string; format: 'vc+sd-jwt' | 'vp+jwt' }>('POST', '/v1/presentations', input);
   }
   revoke(credentialId: string) { return this.request<unknown>('POST', `/v1/credentials/${encodeURIComponent(credentialId)}/revoke`); }
   suspend(credentialId: string) { return this.request<unknown>('POST', `/v1/credentials/${encodeURIComponent(credentialId)}/suspend`); }
