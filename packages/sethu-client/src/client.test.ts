@@ -38,6 +38,22 @@ describe('SETHU live client safety', () => {
     expect(fetchImpl).toHaveBeenCalledTimes(1);
   });
 
+  it('uses the documented credential read-back and authoritative status endpoints', async () => {
+    const calls: string[] = [];
+    const fetchImpl = vi.fn(async (url: URL | RequestInfo) => {
+      calls.push(String(url));
+      if (String(url).endsWith('/v1/credentials/urn%3Auuid%3Atest')) return response(200, { credential_id:'urn:uuid:test', format:'vc+sd-jwt', issuer_did:'did:sethu:issuer', holder_did:'did:sethu:holder', schema_id:'pledge.v1', credential:'compact', status:{revocation:null,suspension:null}, created_at:1 });
+      return response(200, { revoked:false, suspended:false });
+    }) as unknown as typeof fetch;
+    const client = new SethuClient({baseUrl:'https://sethu.example',apiKey:'test-secret',fetchImpl,now:()=>1000});
+    const stored = await client.getCredential('urn:uuid:test');
+    const status = await client.getCredentialStatus('urn:uuid:test');
+    expect(stored.data.credential_id).toBe('urn:uuid:test');
+    expect(status.data).toEqual({revoked:false,suspended:false});
+    expect(calls).toHaveLength(2);
+    expect(calls[1]).toContain('/status');
+  });
+
   it('does not allow a silent mock/replay fallback through the live adapter', async () => {
     const client = new SethuClient({ baseUrl: 'https://sethu.example', apiKey: '', mode: 'mock' });
     await expect(client.getSchema('x')).rejects.toThrow('dedicated adapter');

@@ -7,8 +7,8 @@ RUN useradd --create-home --shell /usr/sbin/nologin appuser
 COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY agent-manifest.json ./
-COPY src ./src
+COPY --chown=appuser:appuser agent-manifest.json ./
+COPY --chown=appuser:appuser src ./src
 
 ENV PYTHONPATH=/app/src \
     PORT=8100 \
