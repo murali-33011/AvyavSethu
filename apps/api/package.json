@@ -1,0 +1,31 @@
+{
+  "name": "@avyav/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run src",
+    "lint": "tsc --noEmit -p tsconfig.json",
+    "db:migrate": "tsx src/migrate.ts",
+    "start": "tsx src/server.ts"
+  },
+  "dependencies": {
+    "@avyav/shared": "workspace:*",
+    "@avyav/sethu-client": "workspace:*",
+    "fastify": "^5.2.1",
+    "pg": "^8.13.1",
+    "zod": "^4.1.12",
+    "dotenv": "^16.6.1",
+    "ajv": "^8.17.1"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.11.10",
+    "@types/node": "^22.10.2",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.15"
+  }
+}

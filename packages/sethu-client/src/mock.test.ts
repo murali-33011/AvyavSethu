@@ -1,0 +1,7 @@
+import { describe, expect, it } from 'vitest';
+import { MockSethuAdapter } from './mock.js';
+describe('explicit mock SETHU adapter',()=>{
+  it('issues, reads back and verifies the exact claim set',()=>{const mock=new MockSethuAdapter();const claims={caseRef:'case-1',pledgeHash:'a'.repeat(64)};const issued=mock.issue({issuerDid:'did:issuer',holderDid:'did:holder',schemaId:'pledge.v1',claims});const read=mock.readBack(issued.credentialId);expect(read?.claims).toEqual(claims);expect(mock.verifyCredential(issued.credential,{holderDid:'did:holder',nonce:'n',audience:'a'}).verified).toBe(true);expect(mock.verifyCredential(issued.credential,{holderDid:'wrong',nonce:'n',audience:'a'}).verified).toBe(false);});
+  it('binds presentations to nonce, audience and holder and detects replay',()=>{const mock=new MockSethuAdapter();const c=mock.issue({issuerDid:'i',holderDid:'h',schemaId:'s',claims:{organs:['kidney','liver']}});const p=mock.present(c.credentialId,'h',['organs'],'nonce-1','corridor');expect(mock.verifyPresentation(p,{nonce:'nonce-1',audience:'corridor',holderDid:'h'})).toBe(true);expect(mock.verifyPresentation(p,{nonce:'nonce-2',audience:'corridor',holderDid:'h'})).toBe(false);});
+  it('enforces suspension and revocation status',()=>{const mock=new MockSethuAdapter();const c=mock.issue({issuerDid:'i',holderDid:'h',schemaId:'s',claims:{}});mock.setStatus(c.credentialId,'revoked');expect(mock.verifyCredential(c.credential,{nonce:'n',audience:'a'}).verified).toBe(false);});
+});

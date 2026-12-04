@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "legalAuthority": {
+      "type": "boolean"
+    },
+    "linkedPledgeRef": {
+      "type": "string"
+    },
+    "nominatedAt": {
+      "type": "string"
+    },
+    "nomineeKind": {
+      "enum": [
+        "Did",
+        "Token"
+      ],
+      "type": "string",
+      "description": "Did, Token"
+    },
+    "nomineeValue": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "nomineeValue",
+    "nomineeKind",
+    "legalAuthority",
+    "linkedPledgeRef",
+    "nominatedAt"
+  ],
+  "type": "object",
+  "x-sethu-credential-type": "Nominee",
+  "x-sethu-disclosable": [
+    "nomineeValue",
+    "nomineeKind"
+  ]
+}

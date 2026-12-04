@@ -1,0 +1,31 @@
+{
+  "name": "@avyav/shared",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./env": "./src/env.ts",
+    "./redact": "./src/redact.ts",
+    "./canonical": "./src/canonical.ts",
+    "./crypto": "./src/crypto.ts",
+    "./domain": "./src/domain.ts",
+    "./vault": "./src/vault.ts",
+    "./nonce": "./src/nonce.ts",
+    "./scenario-rules": "./src/scenario-rules.ts"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run src",
+    "lint": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "zod": "^4.1.12",
+    "dotenv": "^16.6.1"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.15",
+    "@types/node": "^22.10.2"
+  }
+}

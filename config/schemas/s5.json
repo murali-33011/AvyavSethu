@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "authoriserRelation": {
+      "enum": [
+        "NearRelative"
+      ],
+      "type": "string"
+    },
+    "bsdCredentialRef": {
+      "type": "string"
+    },
+    "caseRef": {
+      "type": "string"
+    },
+    "consentInquiryAt": {
+      "type": "string"
+    },
+    "decision": {
+      "enum": [
+        "Authorised",
+        "Declined"
+      ],
+      "type": "string"
+    },
+    "instrument": {
+      "enum": [
+        "Form8"
+      ],
+      "type": "string"
+    },
+    "instrumentDocHash": {
+      "type": "string"
+    },
+    "kinship_docHash": {
+      "type": "string"
+    },
+    "kinship_docType": {
+      "type": "string"
+    },
+    "kinship_issuingAuthority": {
+      "type": "string"
+    },
+    "kinship_outcome": {
+      "enum": [
+        "Match",
+        "Mismatch",
+        "Unverifiable"
+      ],
+      "type": "string"
+    },
+    "kinship_overallOutcome": {
+      "enum": [
+        "Match",
+        "Mismatch",
+        "Unverifiable"
+      ],
+      "type": "string"
+    },
+    "kinship_relationClass": {
+      "type": "string"
+    },
+    "kinship_verificationMethod": {
+      "enum": [
+        "IssuerSignatureVerified",
+        "ManualCrossCheck",
+        "NotVerified"
+      ],
+      "type": "string"
+    },
+    "kinship_verifiedAt": {
+      "type": "string"
+    },
+    "organsAuthorised": {
+      "type": "string"
+    },
+    "priorPledgeCheck_checkedAt": {
+      "type": "string"
+    },
+    "priorPledgeCheck_statusAtCheck": {
+      "enum": [
+        "Valid",
+        "NotActive"
+      ],
+      "type": "string"
+    },
+    "reasonCode": {
+      "enum": [
+        "WithdrawalOnRecord"
+      ],
+      "type": "string"
+    },
+    "witness1_detachedSig": {
+      "type": "string"
+    },
+    "witness1_ref": {
+      "type": "string"
+    },
+    "witness2_detachedSig": {
+      "type": "string"
+    },
+    "witness2_ref": {
+      "type": "string"
+    },
+    "writtenObjectionFlag": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "caseRef",
+    "bsdCredentialRef",
+    "instrument",
+    "decision",
+    "authoriserRelation",
+    "witness1_ref",
+    "witness1_detachedSig",
+    "witness2_ref",
+    "witness2_detachedSig",
+    "priorPledgeCheck_statusAtCheck",
+    "priorPledgeCheck_checkedAt",
+    "writtenObjectionFlag",
+    "consentInquiryAt",
+    "instrumentDocHash",
+    "kinship_relationClass",
+    "kinship_docType",
+    "kinship_issuingAuthority",
+    "kinship_verificationMethod",
+    "kinship_outcome",
+    "kinship_verifiedAt",
+    "kinship_docHash",
+    "kinship_overallOutcome"
+  ],
+  "type": "object",
+  "x-sethu-credential-type": "ConsentDecision",
+  "x-sethu-disclosable": [
+    "reasonCode",
+    "authoriserRelation",
+    "witness1_ref",
+    "witness1_detachedSig",
+    "witness2_ref",
+    "witness2_detachedSig",
+    "priorPledgeCheck_statusAtCheck",
+    "priorPledgeCheck_checkedAt",
+    "kinship_relationClass",
+    "kinship_docType",
+    "kinship_issuingAuthority",
+    "kinship_verificationMethod",
+    "kinship_outcome",
+    "kinship_verifiedAt",
+    "kinship_docHash",
+    "kinship_overallOutcome"
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "attestationType": {
+      "enum": [
+        "GateCheck",
+        "Checkpoint",
+        "AuditFinding",
+        "AuditBundle",
+        "CaseClosure"
+      ],
+      "type": "string"
+    },
+    "bundle_bsa63TemplateRef": {
+      "type": "string"
+    },
+    "bundle_bundleHash": {
+      "type": "string"
+    },
+    "caseRef": {
+      "type": "string"
+    },
+    "caseState": {
+      "enum": [
+        "Active",
+        "Blocked",
+        "Closed",
+        "Held",
+        "Completed"
+      ],
+      "type": "string"
+    },
+    "checkpoint_rootHash": {
+      "type": "string"
+    },
+    "checkpoint_witnessCosignature": {
+      "type": "string"
+    },
+    "closure_outcome": {
+      "enum": [
+        "NoRetrieval",
+        "Completed"
+      ],
+      "type": "string"
+    },
+    "closure_reasonCode": {
+      "type": "string"
+    },
+    "finding_descriptionHash": {
+      "type": "string"
+    },
+    "finding_findingCode": {
+      "enum": [
+        "FormHashMismatch",
+        "KinshipUnverifiable",
+        "KinshipMismatch",
+        "DuplicateEvidence",
+        "LabAttestationInvalid",
+        "UnauthorisedSigner",
+        "CustodyChainBreak",
+        "RecipientMismatch",
+        "InjectedInstruction"
+      ],
+      "type": "string"
+    },
+    "finding_humanReviewerRef": {
+      "type": "string"
+    },
+    "finding_raisedBy": {
+      "enum": [
+        "Agent",
+        "Human"
+      ],
+      "type": "string"
+    },
+    "finding_status": {
+      "enum": [
+        "Open",
+        "UnderReview",
+        "Confirmed",
+        "ClosedNoIssue"
+      ],
+      "type": "string"
+    },
+    "humanSignerRef": {
+      "type": "string"
+    },
+    "subjectRef": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "caseRef",
+    "attestationType",
+    "subjectRef",
+    "caseState",
+    "humanSignerRef"
+  ],
+  "type": "object",
+  "x-sethu-credential-type": "AuditAttestation",
+  "x-sethu-disclosable": [
+    "subjectRef",
+    "finding_findingCode",
+    "finding_descriptionHash",
+    "finding_raisedBy",
+    "finding_humanReviewerRef",
+    "finding_status",
+    "humanSignerRef"
+  ]
+}

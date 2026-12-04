@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "externalTrustList": {
+      "type": "string"
+    },
+    "role": {
+      "enum": [
+        "Retrieval Centre",
+        "Receiving Centre",
+        "Transport",
+        "Witness",
+        "Compliance Agent",
+        "Custody Agent"
+      ],
+      "type": "string"
+    },
+    "roster": {
+      "type": "string"
+    },
+    "rosterMerkleRoot": {
+      "type": "string"
+    },
+    "rosterVersion": {
+      "type": "integer"
+    },
+    "subjectDid": {
+      "type": "string"
+    },
+    "validTo": {
+      "format": "date",
+      "type": "string"
+    }
+  },
+  "required": [
+    "subjectDid",
+    "role",
+    "validTo",
+    "rosterVersion",
+    "rosterMerkleRoot",
+    "roster"
+  ],
+  "type": "object",
+  "x-sethu-credential-type": "RoleAuthorisation",
+  "x-sethu-disclosable": [
+    "roster",
+    "externalTrustList"
+  ]
+}

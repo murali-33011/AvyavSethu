@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "caseRef": {
+      "type": "string"
+    },
+    "offerLogRoot": {
+      "type": "string"
+    },
+    "organId": {
+      "type": "string"
+    },
+    "outcome_finalCentreDid": {
+      "type": "string"
+    },
+    "outcome_recipientRefHash": {
+      "type": "string"
+    },
+    "runId": {
+      "type": "string"
+    },
+    "snapshotRoot": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "caseRef",
+    "runId",
+    "organId",
+    "snapshotRoot",
+    "offerLogRoot",
+    "outcome_finalCentreDid",
+    "outcome_recipientRefHash"
+  ],
+  "type": "object",
+  "x-sethu-credential-type": "AllocationRecord",
+  "x-sethu-disclosable": [
+    "outcome_finalCentreDid",
+    "outcome_recipientRefHash"
+  ]
+}

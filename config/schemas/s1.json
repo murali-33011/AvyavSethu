@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "isAdult": {
+      "type": "boolean"
+    },
+    "organsPledged": {
+      "type": "string"
+    },
+    "pledgeRef": {
+      "type": "string"
+    },
+    "pledgeTimestamp": {
+      "type": "string",
+      "description": "In accordance with ISO 8601"
+    },
+    "registryRecordHash": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "pledgeRef",
+    "organsPledged",
+    "isAdult",
+    "pledgeTimestamp"
+  ],
+  "type": "object",
+  "x-sethu-credential-type": "PledgeCredential",
+  "x-sethu-disclosable": []
+}

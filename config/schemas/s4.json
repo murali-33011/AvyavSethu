@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "board1_detachedSig": {
+      "type": "string"
+    },
+    "board1_rosterVersion": {
+      "type": "integer"
+    },
+    "board1_signerRef": {
+      "type": "string"
+    },
+    "board2_detachedSig": {
+      "type": "string"
+    },
+    "board2_rosterVersion": {
+      "type": "integer"
+    },
+    "board2_signerRef": {
+      "type": "string"
+    },
+    "board3_detachedSig": {
+      "type": "string"
+    },
+    "board3_rosterVersion": {
+      "type": "integer"
+    },
+    "board3_signerRef": {
+      "type": "string"
+    },
+    "board4_detachedSig": {
+      "type": "string"
+    },
+    "board4_rosterVersion": {
+      "type": "integer"
+    },
+    "board4_signerRef": {
+      "type": "string"
+    },
+    "caseRef": {
+      "type": "string"
+    },
+    "certified": {
+      "type": "boolean"
+    },
+    "certifiedAt": {
+      "type": "string"
+    },
+    "exam1At": {
+      "type": "string"
+    },
+    "exam2At": {
+      "type": "string"
+    },
+    "form10DocHash": {
+      "type": "string"
+    },
+    "hospitalDid": {
+      "type": "string"
+    },
+    "intervalHours": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "caseRef",
+    "hospitalDid",
+    "board1_signerRef",
+    "board1_rosterVersion",
+    "board1_detachedSig",
+    "board2_signerRef",
+    "board2_rosterVersion",
+    "board2_detachedSig",
+    "board3_signerRef",
+    "board3_rosterVersion",
+    "board3_detachedSig",
+    "board4_signerRef",
+    "board4_rosterVersion",
+    "board4_detachedSig",
+    "exam1At",
+    "exam2At",
+    "intervalHours",
+    "certified",
+    "certifiedAt",
+    "form10DocHash"
+  ],
+  "type": "object",
+  "x-sethu-credential-type": "BSDCertification",
+  "x-sethu-disclosable": [
+    "board1_signerRef",
+    "board1_rosterVersion",
+    "board1_detachedSig",
+    "board2_signerRef",
+    "board2_rosterVersion",
+    "board2_detachedSig",
+    "board3_signerRef",
+    "board3_rosterVersion",
+    "board3_detachedSig",
+    "board4_signerRef",
+    "board4_rosterVersion",
+    "board4_detachedSig"
+  ]
+}
