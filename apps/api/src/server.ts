@@ -26,6 +26,8 @@ const guard = presenterGuard(env.PRESENTER_PIN);
 const mockSethu = new MockSethuAdapter(Buffer.from(env.SESSION_SECRET,'utf8'));
 const createSethuClient = () => new SethuClient({baseUrl:env.SETHU_API_BASE,apiKey:env.SETHU_API_KEY,mode:'live',onCall:(call)=>{void pool.query('INSERT INTO sethu_calls(method,path,status,latency_ms,rate_limit_remaining) VALUES($1,$2,$3,$4,$5)',[call.method,call.path,call.status,call.latencyMs,call.rateLimitRemaining??null]).catch(()=>undefined);}});
 const identityConfig=parseIdentityConfig(JSON.parse(readFileSync(fileURLToPath(new URL('../../../config/sethu.ids.json',import.meta.url)),'utf8')));
+const externalCredentials=JSON.parse(readFileSync(fileURLToPath(new URL('../../../config/sethu.credentials.json',import.meta.url)),'utf8')) as Array<{credentialId:string;schemaId:string;issuerDid:string;holderDid:string;format:string;status:string;storedAt:string;source:string}>;
+const externalCredentialIds=new Set(externalCredentials.map(item=>item.credentialId));
 const keyMaterial=(value:string)=>{if(/^[a-f0-9]{64}$/i.test(value))return Buffer.from(value,'hex');const decoded=Buffer.from(value,'base64url');return decoded.byteLength===32?decoded:Buffer.from(value,'utf8');};
 const createCase = z.object({ scenario: z.enum(['S1','S2','S3','S4']), label: z.string().trim().min(1).max(100) });
 const stringSchema=(max:number)=>z.string().min(1).max(max);
@@ -55,7 +57,7 @@ app.get('/api/system/preflight', { preHandler: guard }, async (_request,reply) =
   const config=identityConfig;
   const client=createSethuClient();
   const report=await runPreflight(client,config);
-  return { ...report, ready:report.ready && Object.keys(config.dids).length===15, productionDidCount:Object.keys(config.dids).length, requiredProductionDidCount:15 };
+  return { ...report, ready:report.ready && Object.keys(config.dids).length===20, productionDidCount:Object.keys(config.dids).length, requiredProductionDidCount:20 };
 });
 app.get('/api/agents/manifest', { preHandler: guard }, async (_request,reply) => {
   if(env.AGENTS_MODE!=='live') return reply.code(503).send({error:'Agent service is not enabled'});
@@ -129,13 +131,13 @@ app.post('/api/cases/:id/agents/run', { preHandler: guard }, async (request,repl
 });
 
 app.get('/api/registry', { preHandler: guard }, async () => ({
-  dids:Object.entries(identityConfig.dids).map(([id,item])=>({id,did:item.did,entity:item.entity,role:item.role,subjectType:item.subjectType})),
+  dids:Object.entries(identityConfig.dids).map(([id,item])=>({id,did:item.did,entity:item.entity,role:item.role,subjectType:item.subjectType,source:'SETHU provisioned'})),
   schemas:Object.entries(identityConfig.schemas).map(([id,item])=>({id,schemaId:item.schemaId,issuer:item.issuer,status:item.status})),
   issuerApprovals:identityConfig.issuerApprovals.map(item=>({...item}))
 }));
 app.get('/api/credentials', { preHandler: guard }, async () => {
   const {rows}=await pool.query('SELECT credential_id,schema_id,issuer_did,holder_did,case_id,case_ref,claim_hashes,status,observed_at,created_at FROM credential_index ORDER BY created_at DESC LIMIT 200');
-  return {credentials:rows};
+  return {credentials:[...rows.map(row=>({...row,source:'AVYAV local'})),...externalCredentials.map(item=>({credential_id:item.credentialId,schema_id:item.schemaId,issuer_did:item.issuerDid,holder_did:item.holderDid,case_id:null,case_ref:'SETHU platform',status:item.status.toLowerCase(),observed_at:item.storedAt,created_at:item.storedAt,format:item.format,source:'SETHU external'}))]};
 });
 app.get('/api/presentations', { preHandler: guard }, async () => {
   const {rows}=await pool.query('SELECT id,case_id,credential_id,audience,disclosed_claims,created_at FROM presentation_requests ORDER BY created_at DESC LIMIT 200');
@@ -400,6 +402,18 @@ app.post('/api/nonces', { preHandler: guard }, async (request,reply)=>{
 });
 app.get('/api/credentials/:id/verify', { preHandler: guard }, async (request,reply)=>{
   const params=z.object({id:z.string().min(1).max(240)}).safeParse(request.params);if(!params.success)return reply.code(400).send({error:'Invalid credential id'});
+  if(externalCredentialIds.has(params.data.id)){
+    if(env.SETHU_MODE!=='live')return reply.code(409).send({error:'External SETHU credentials require live verification'});
+    try{
+      const sethu=createSethuClient();
+      const stored=await sethu.getCredential(params.data.id);
+      const [verification,status]=await Promise.all([sethu.verify(stored.data.credential),sethu.getCredentialStatus(params.data.id)]);
+      const report=verification.data as {valid?:boolean;checks?:Array<{name:string;passed:boolean;detail:string}>};
+      const checks=[...(report.checks??[]).filter(check=>!['revocation_status','suspension_status'].includes(check.name)).map(check=>({name:check.name,result:check.passed?'pass':'fail',reason:check.detail,source:'SETHU'})),{name:'revocation_status',result:status.data.revoked?'fail':'pass',reason:status.data.revoked?'Credential is revoked':'Credential is not revoked',source:'SETHU'},{name:'suspension_status',result:status.data.suspended?'fail':'pass',reason:status.data.suspended?'Credential is suspended':'Credential is not suspended',source:'SETHU'}];
+      const verified=report.valid===true&&!status.data.revoked&&!status.data.suspended;
+      return {credentialId:params.data.id,schemaId:stored.data.schema_id,verified,simulated:false,source:'SETHU live',format:stored.data.format,issuerDid:stored.data.issuer_did,holderDid:stored.data.holder_did,checks};
+    }catch(error){request.log.error({name:error instanceof Error?error.name:'unknown'},'External SETHU credential verification failed');return reply.code(502).send({error:'SETHU credential read-back or verification unavailable'});}
+  }
   const {rows:[credential]}=await pool.query('SELECT credential_id,credential_text,holder_did,status,schema_id FROM credential_index WHERE credential_id=$1',[params.data.id]);
   if(!credential)return reply.code(404).send({error:'Credential not found'});
   if(env.SETHU_MODE==='mock'){

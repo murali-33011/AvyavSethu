@@ -6,10 +6,17 @@ import { parseIdentityConfig } from './preflight.js';
 const config = parseIdentityConfig(JSON.parse(readFileSync(fileURLToPath(new URL('../../../config/sethu.ids.json', import.meta.url)), 'utf8')));
 
 describe('production identity manifest', () => {
-  it('contains exactly the supplied D1-D15 production actors', () => {
-    expect(Object.keys(config.dids)).toHaveLength(15);
-    expect(Object.values(config.dids).map((entry) => entry.did)).toHaveLength(15);
-    expect(new Set(Object.values(config.dids).map((entry) => entry.did)).size).toBe(15);
+  it('contains the 15 original actors plus five additional SETHU holders', () => {
+    expect(Object.keys(config.dids)).toHaveLength(20);
+    expect(Object.values(config.dids).map((entry) => entry.did)).toHaveLength(20);
+    expect(new Set(Object.values(config.dids).map((entry) => entry.did)).size).toBe(20);
+  });
+  it('includes the five added holder DIDs without granting issuer permissions', () => {
+    for (const id of ['NOTTO_Holder1','GovVerifier_Holder2','HospitalH1_Holder3','HospitalH2_Holder4','WitnessAuditor_Holder5']) {
+      expect(config.dids[id]?.role).toBe('holder');
+      expect(config.dids[id]?.subjectType).toBe('Organization');
+    }
+    expect(config.issuerApprovals.some((entry) => ['NOTTO_Holder1','GovVerifier_Holder2','HospitalH1_Holder3','HospitalH2_Holder4','WitnessAuditor_Holder5'].includes(entry.issuer))).toBe(false);
   });
   it('maps the five issuer slots to the ten existing schema requests', () => {
     expect(config.issuerApprovals).toHaveLength(10);

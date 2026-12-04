@@ -18,8 +18,8 @@ export async function runPreflight(client: SethuClient, config: IdentityConfig, 
   const startedAt = now.toISOString();
   const checks: PreflightCheck[] = [];
   const didEntries = Object.entries(config.dids);
-  if (didEntries.length !== 15) checks.push({ id: 'did-count', label: '15 supplied DIDs resolve', status: 'fail', detail: `Expected the 15 currently supplied DIDs; found ${didEntries.length}.` });
-  else checks.push({ id: 'did-count', label: '15 supplied DIDs resolve', status: 'pass', detail: 'Manifest contains the 15 DIDs supplied for the current production roster.' });
+  if (didEntries.length !== 20) checks.push({ id: 'did-count', label: '20 supplied DIDs resolve', status: 'fail', detail: `Expected the 20 currently supplied DIDs; found ${didEntries.length}.` });
+  else checks.push({ id: 'did-count', label: '20 supplied DIDs resolve', status: 'pass', detail: 'Manifest contains the 20 DIDs supplied for the current production roster.' });
 
   for (const [id, item] of didEntries) {
     try {

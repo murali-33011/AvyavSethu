@@ -90,6 +90,36 @@
       "entity": "Wit/Audit_Issuer5 (Witness / Auditor)",
       "role": "issuer",
       "subjectType": "Organization"
+    },
+    "NOTTO_Holder1": {
+      "did": "did:sethu:6492bb1a04c805bc3d3d8b6fe78a9b63",
+      "entity": "NOTTO Holder 1",
+      "role": "holder",
+      "subjectType": "Organization"
+    },
+    "GovVerifier_Holder2": {
+      "did": "did:sethu:86e8d25298d1a0065abe6aef3f23f3cc",
+      "entity": "Government Verifier Holder 2",
+      "role": "holder",
+      "subjectType": "Organization"
+    },
+    "HospitalH1_Holder3": {
+      "did": "did:sethu:fdfa5574527d08ecaf01ab142f543641",
+      "entity": "Hospital H1 Holder 3",
+      "role": "holder",
+      "subjectType": "Organization"
+    },
+    "HospitalH2_Holder4": {
+      "did": "did:sethu:e504906ccf45dd496da36d3028e29060",
+      "entity": "Hospital H2 Holder 4",
+      "role": "holder",
+      "subjectType": "Organization"
+    },
+    "WitnessAuditor_Holder5": {
+      "did": "did:sethu:7097060a65f063c0f5248d90b5353241",
+      "entity": "Witness / Auditor Holder 5",
+      "role": "holder",
+      "subjectType": "Organization"
     }
   },
   "schemas": {
