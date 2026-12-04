@@ -11,7 +11,7 @@
 ## Verification
 - API TypeScript production build: passed.
 - Web Next.js production build and type check: passed.
-- API tests: 7 passed, including repeated invalid PIN and subsequent correct PIN acceptance.
+- API, SETHU-client and shared-package tests: 47 passed (7 + 15 + 25), including repeated invalid PIN and subsequent correct PIN acceptance.
 - Runtime PIN check: 12 invalid attempts returned HTTP 401; the correct PIN then returned HTTP 200.
 - Runtime health: API healthy, database connected, local Compose mode `live`; issuance, presentation and status-write gates remain `false` in `.env`.
 - Web HTTP checks: port 3000 returned 200; port 8000 returned 200.
