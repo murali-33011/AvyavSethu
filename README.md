@@ -1,113 +1,348 @@
 # AVYAV SETHU
 
-Synthetic organ-donation trust and audit demonstration. See `docs/BUILD_STATUS.md` for the honest milestone status and `docs/SETHU_PROVISIONING.md` for live identity/schema/issuer readiness.
+**A SETHU-first, verifiable trust and workflow demonstration for the organ-donation and transplantation journey.**
 
-## Run locally after a fresh clone
+AVYAV is built around one central idea: a high-stakes organ-donation workflow should not depend on disconnected documents, informal hand-offs, or one organisation simply trusting another organisation's database. Each important assertion should have a known issuer, a defined subject, a verifiable credential, an accountable holder, and a checkable history. The participating institutions should be able to verify what they need without being given unrestricted access to every underlying record.
+
+SETHU is the trust foundation of this project. AVYAV uses SETHU's decentralised identifiers (DIDs), registered credential schemas, issuer approvals, verifiable credentials, credential status, presentations, and verification APIs to model that cross-organisation trust. AVYAV supplies the case workflow, policy gates, local encrypted record handling, custody timeline, audit ledger, and operator console around that trust layer. It is not a replacement for SETHU, NOTTO, a hospital information system, or the judgement of authorised clinical and administrative personnel.
+
+> **Scope and safety:** This repository is a synthetic design and integration demonstration. Its four cases use fictional data. It is not a certified clinical, legal, allocation, or transplant-management system. It must not be used to make real patient-care or organ-allocation decisions.
+
+## 1. The problem being addressed
+
+An organ-donation and transplantation journey crosses multiple independent parties. Depending on the stage, those parties can include the national transplant authority, a government or state verifier, the originating hospital, the receiving hospital, the patient or donor-side subject, a guardian, a transport operator, and an auditor or witness.
+
+Each party has a different responsibility and sees only part of the overall process. The trust problem is therefore broader than storing a record:
+
+- **Identity:** How does one organisation know which institution or person is making an assertion?
+- **Authority:** Is that organisation authorised to issue this particular kind of evidence?
+- **Integrity:** Can the receiving party detect whether evidence or a committed document has changed?
+- **Verification:** Can another authorised party check an assertion with its issuer and its current status instead of relying on a screenshot or a copied database row?
+- **Consent and eligibility:** Can a change, withdrawal, failed check, or missing prerequisite stop progression rather than being buried in a document trail?
+- **Custody and accountability:** Can the hand-offs and decisions across the journey be reconstructed and audited?
+- **Privacy:** Can a verifier receive the minimum necessary proof without every participant receiving the full underlying medical or personal record?
+
+AVYAV demonstrates a way to connect these concerns. It treats the workflow as a sequence of evidence-backed steps, not as a single editable status field.
+
+## 2. Why SETHU is the centre of the design
+
+SETHU provides the shared trust infrastructure between organisations. AVYAV does not invent a parallel identity network or treat a local database entry as proof that another institution has made a valid assertion.
+
+The integration uses the SETHU platform for:
+
+1. **Decentralised identity:** The participating issuers, holders, and verifiers are represented by provisioned `did:sethu` identifiers. The API resolves identities against SETHU when a live operation requires it.
+2. **Credential schemas:** The application uses the schema identifiers actually registered and active on SETHU. These schemas define the shape and meaning of the evidence being exchanged.
+3. **Issuer authorisation:** Before a credential can be issued, the integration checks that the relevant issuer is approved for the requested schema. A DID existing in the registry does not automatically grant it issuer authority.
+4. **Verifiable credentials:** The model represents assertions such as pledges, nominee information, role authorisation, brain-stem-death certification, consent, gate clearance, organ passport, allocation, final disposition, and audit attestation as schema-governed credentials.
+5. **Credential read-back and verification:** After an authorised issuance flow, AVYAV reads the credential back from SETHU and verifies it rather than trusting only the initial write response.
+6. **Status checks:** Credential validity is checked against SETHU's authoritative status endpoint, including revocation and suspension state.
+7. **Presentations:** The client supports holder-bound, audience- and nonce-bound presentations with selective disclosure where the credential format supports it.
+
+The SETHU API key stays server-side. It is not sent to the browser or the agents service. SETHU write operations are not automatically retried: a timeout after a write can have an ambiguous outcome, so the application records an idempotent issuance attempt for reconciliation rather than risking a duplicate credential.
+
+### 2.1 The trust relationships and trust triangles
+
+The project is easiest to understand as several connected trust relationships. These are conceptual views of the responsibilities modelled by AVYAV; they are not claims that SETHU itself exposes separate products called these triangles.
+
+**A. Credential trust triangle: issuer, holder, verifier**
+
+- **Issuer:** An authorised institution makes a claim and signs/issues a credential under an approved SETHU schema.
+- **Holder:** The person or organisation to which the credential is bound controls or presents that credential in the model.
+- **Verifier:** Another authorised participant checks the issuer, schema, holder binding, cryptographic proof, presentation context, and current status.
+
+The point is that a verifier does not have to accept an unverified statement just because it came from a familiar organisation. The trust check is tied to the credential and its issuer authority.
+
+**B. Institutional trust triangle: national authority, government verifier, hospitals**
+
+- **NOTTO** represents the national transplant authority role in the configured model, including the pledge/nominee and allocation-record issuer mappings.
+- **Government Verifier / State Appropriate Authority** represents the government-side authorisation role.
+- **Hospital H1 and Hospital H2** represent the clinical institution roles in the scenario, including certification, consent, gate, organ-passport, and final-disposition evidence.
+
+These organisations are not interchangeable. The configured issuer-to-schema approval matrix constrains which issuer can issue which evidence. For example, a holder DID added for an organisation does not become an issuer simply because the organisation is present in the registry.
+
+**C. Journey and custody trust triangle: originating institution, transfer participants, receiving institution**
+
+- The originating hospital is responsible for the relevant source-side clinical evidence and release-stage records in the demonstration.
+- A transport operator can act as a credential holder in the hand-off model, with custody events recording movement and responsibility.
+- The receiving hospital is represented in the later-stage and final-disposition portion of the workflow.
+
+The custody timeline and hash-linked event records make hand-offs reviewable. This does not replace operational chain-of-custody procedures or prove that a physical organ was handled correctly; it demonstrates how evidence and event continuity can be represented and checked.
+
+**D. Human oversight across every triangle**
+
+Patients, guardians, authorised clinicians, coordinators, board signers, government reviewers, and auditors retain their distinct responsibilities. Automated checks and agents can surface missing evidence or inconsistencies, but they do not become the decision-maker. A failed check can hold a case for human review; it cannot be silently overridden by an agent response.
+
+### 2.2 Configured SETHU identities and credential schemas
+
+The current configuration contains **20 provisioned DIDs**: the original 15 project identities plus five additional organisation-holder identities supplied for the integration. They cover issuer, holder, and verifier roles. The five additional holders are NOTTO_Holder1, GovVerifier_Holder2, HospitalH1_Holder3, HospitalH2_Holder4, and WitnessAuditor_Holder5. They are holder identities only and are not added to the issuer-approval matrix.
+
+The ten configured schema and issuer mappings are:
+
+| Evidence | SETHU schema ID | Configured issuer |
+|---|---|---|
+| Pledge | `pledge.v1` | NOTTO |
+| Nominee | `nominee.v1` | NOTTO |
+| Role authorisation | `role-authorisation.v1` | Government Verifier / State AA |
+| Brain-stem-death certification | `bsd-certification.v1` | Hospital H1 |
+| Consent decision | `consent-decision.v1` | Hospital H1 |
+| Gate clearance | `gate.v1` | Hospital H1 |
+| Organ passport | `organ-passport.v1` | Hospital H1 |
+| Allocation record | `allocation-record.v1` | NOTTO |
+| Final disposition | `final-disposition.v1` | Hospital H2 |
+| Audit attestation | `audit-attestation.v1` | Witness / Auditor issuer |
+
+The live configuration and detailed identity/schema mapping are maintained in [`config/sethu.ids.json`](config/sethu.ids.json). The provisioning notes are in [`docs/SETHU_PROVISIONING.md`](docs/SETHU_PROVISIONING.md). The application checks live SETHU state; a configuration snapshot or an inventory label is not a substitute for a current verification.
+
+The repository also includes a **point-in-time inventory of 41 external SETHU credential references** in [`config/sethu.credentials.json`](config/sethu.credentials.json). These are index references and metadata, not copies of the signed credential payloads. The Credential Inspector combines them with credentials indexed locally by AVYAV. When an external entry is verified, AVYAV reads the authoritative credential and status from SETHU and calls the SETHU verification endpoint. Inventory entries must be refreshed from the SETHU team's current export when the platform inventory changes; the application does not assume an undocumented collection/list endpoint.
+
+## 3. The four cases AVYAV demonstrates
+
+The application currently provides four synthetic case tracks. They are designed to exercise different trust and workflow failure conditions, not to simulate every possible transplant pathway.
+
+### S1. Standard donation pathway
+
+Demonstrates the ordinary sequence from registration through brain-stem-death certification, consent recording, and gate review. The workflow checks that the stages occur in the required order, that consent is not dated before certification, and that gate progression has the required independent sign-offs and mandatory checks.
+
+### S2. Consent withdrawal
+
+Demonstrates that consent is not a one-time checkbox. A withdrawal at different points in the journey is evaluated against the relevant pledge, nominee, consent, or gate evidence. The workflow blocks further progression where required and creates alerts for accountable reviewers. In live mode, any corresponding SETHU status write remains subject to its separate disabled-by-default safety gate.
+
+### S3. Medical ineligibility and gate review
+
+Demonstrates a coded medical/laboratory ineligibility signal, including checks for the rostered source and matching record digest. An adverse or unverifiable result places the case on hold and routes it for human review. The demonstration does not make a real clinical determination.
+
+### S4. Form 8 integrity breach
+
+Demonstrates document integrity checking. AVYAV commits a hash for the synthetic Form 8 record, then compares a working copy against the committed document hash. A mismatch raises a finding and alerts reviewers, and the case is held rather than allowing the altered copy to pass unnoticed.
+
+Across all four cases, the application exposes the case state, rule checks, evidence references, findings/alerts where applicable, custody events, and ledger trace. Scenario-specific behaviour is implemented locally and remains synthetic; it is not evidence that a real clinical process has been completed.
+
+## 4. Application workflow
+
+The application is organised around a case lifecycle and the evidence that supports each transition.
+
+1. **Create or select a synthetic case.** Choose S1, S2, S3, or S4 and give the case a label. The case begins in Draft.
+2. **Register the case and record evidence.** The coordinator progresses the case through permitted states. Synthetic source records can be committed to the encrypted local vault; AVYAV calculates salted digests so integrity can be checked without putting raw personal data on SETHU.
+3. **Check institutional credentials.** Where a SETHU credential operation is used, the server checks the issuer DID, holder DID, active schema, and issuer/schema approval before issuance. It reads the credential back and verifies it before recording local index metadata.
+4. **Evaluate certification and consent.** The workflow checks ordering and required evidence. Consent withdrawal or an ineligibility signal blocks progression and can place the case on hold.
+5. **Perform gate review.** Gate progression requires the configured checks and four distinct board signers. A missing prerequisite, failed check, or recorded withdrawal prevents the transition.
+6. **Record movement and custody.** Custody events record the actor, time, state, and event hash, with predecessor linkage for continuity review.
+7. **Verify, present, and audit evidence.** Credential verification checks SETHU's authoritative credential and status. Presentation support binds the holder, audience, and nonce. The inspector surfaces the credential inventory, DID registry, issuer/schema approvals, custody chain, findings, and append-only ledger.
+8. **Use agents as assistants, not authorities.** AGT-1 provides a compliance-oriented review and AGT-2 summarises audit/custody evidence. Their outputs are advisory, contract-validated, and audited. They cannot approve allocation, issue/revoke credentials, or change case state.
+
+The state machine is fail-closed: invalid or out-of-order transitions are rejected or held. It does not delegate transition authority to an LLM or agent.
+
+## 5. Architecture and responsibility boundaries
+
+```text
+                           SETHU TRUST PLATFORM
+        DIDs · Schemas · Issuer approvals · Credentials · Status
+                    Presentations · Verification APIs
+                                  ▲
+                                  │ authenticated server-side API
+                                  │
+┌──────────────────────┐    ┌──────┴────────────────┐    ┌──────────────────────┐
+│ Next.js web console  │───▶│ Fastify application  │───▶│ PostgreSQL            │
+│ Cases / inspectors   │    │ API and policy gates │    │ Cases, metadata,      │
+│ Presenter interface │    │ SETHU adapter         │    │ audit and ledger      │
+└──────────────────────┘    └─────────┬────────────┘    └──────────────────────┘
+                                      │ authenticated HMAC contract
+                                      ▼
+                             ┌──────────────────────┐
+                             │ FastAPI agents       │
+                             │ AGT-1 / AGT-2         │
+                             │ Advisory only         │
+                             └──────────────────────┘
+```
+
+### Web console: `apps/web`
+
+A Next.js application provides the case register, scenario workbench, workflow controls, trust registry, credential inspector, ledger view, and custody timeline. It calls the application API; the browser does not receive the SETHU API key or direct database credentials.
+
+### Application API: `apps/api`
+
+A Fastify/TypeScript service owns application rules, presenter-protected operations, case state transitions, encrypted record handling, SETHU integration, credential indexing, custody events, alerts/findings, and ledger operations. It is the boundary between the browser, the local database, SETHU, and the agents service.
+
+### SETHU adapter: `packages/sethu-client`
+
+A dedicated TypeScript client handles authenticated SETHU requests, identity/schema/issuer preflight, credential issuance and read-back, status lookup, presentation, verification, and guarded status operations. It rejects redirects, applies request timeouts, handles authentication/rate-limit failures without unsafe automatic retries, and records API-call telemetry without exposing secrets.
+
+### Shared domain and cryptography: `packages/shared`
+
+Shared code contains the case state machine, canonical JSON handling, hashing, nonce utilities, redaction helpers, and authenticated encryption functions used by the API and tests.
+
+### Agent service: `services/agents`
+
+A separate FastAPI service implements AGT-1 and AGT-2 under a timestamped HMAC-SHA256 request contract. The default configured mode is deterministic and makes no LLM network calls. The API validates response correlation and contract fields and records agent run metadata and hashes. The agent container receives its shared HMAC secret, not the SETHU API key, database credentials, vault key, or session secret. Agent output is advisory only.
+
+### Data and audit layer
+
+PostgreSQL stores synthetic case state and operational metadata. Sensitive record content is encrypted before it is stored in the vault table. SETHU credential payloads remain on SETHU; AVYAV stores local credential references/metadata and claim hashes needed for its workflow. The append-only ledger links entries with predecessor hashes and records payload hashes/references rather than placing raw medical content in ledger entries. Custody events have their own event-hash continuity checks.
+
+### Trust and safety boundaries
+
+- SETHU is the source of truth for its DIDs, registered schemas, issuer approvals, external credential payloads, and authoritative credential status.
+- AVYAV is the source of truth for its local synthetic case workflow, local policy checks, encrypted demo records, application findings, and local audit/custody metadata.
+- Agents are advisory and cannot make authoritative workflow or credential changes.
+- Human actors remain responsible for clinical, legal, allocation, and institutional decisions.
+- Live issuance, live status writes, and live presentation creation are independently disabled by default. Read-only live preflight and verification do not imply that write operations are enabled or production-approved.
+
+## 6. Current integration status and known limitations
+
+The current configured runtime is SETHU live mode for read-only identity/schema/issuer checks and credential verification. The latest recorded preflight completed **41 of 41 checks** against **20 configured DIDs**, and the ten issuer/schema pairs were approved at the time of that check. The 41 external credential references are a supplied inventory snapshot, not 41 credentials freshly reverified at every application start.
+
+The latest integration verification also exercised a real external credential read-back and SETHU verification successfully. That proves the read-only verification path used in that test; it does not prove that live issuance, status mutation, or presentation creation has passed production acceptance.
+
+The following remain important boundaries or future work:
+
+- Live credential issuance, revocation/suspension/reinstatement, and presentation creation remain disabled by default and require explicit approval and controlled acceptance testing.
+- Full AGT-1/AGT-2 trigger-to-workflow orchestration is not complete. The console currently exposes the compliance review and audit summary actions; agents remain advisory.
+- This is not a certified production system. Role/permission hardening, broader security review, signer-key lifecycle, Merkle inclusion proofs/checkpoints, and complete operational acceptance remain outside the verified demonstration scope.
+- Never use real patient data in this demo. Use synthetic identities and records only.
+
+For the detailed API contract and provisioning evidence, see [`docs/SETHU_API_NOTES.md`](docs/SETHU_API_NOTES.md), [`docs/SETHU_PROVISIONING.md`](docs/SETHU_PROVISIONING.md), and [`docs/BUILD_STATUS.md`](docs/BUILD_STATUS.md).
+
+## 7. Run AVYAV SETHU locally
+
+The supported quick-start path uses Docker Compose. You do not need Node.js or pnpm installed on the host just to run the website and services.
 
 ### Prerequisites
 
 - Git
-- Docker Desktop with the WSL 2 backend on Windows, or Docker Engine with the Compose v2 plugin on Linux/macOS
-- No host-installed Node.js or pnpm is required to start the website. The Docker images install the app dependencies and build the services.
+- Docker Desktop with the WSL 2 backend on Windows, or Docker Engine and the Docker Compose v2 plugin on Linux/macOS
+- The SETHU API key and local secrets required by your environment if you want live read-only SETHU connectivity
 
-### 1. Clone the repository
+### Step 1. Clone the repository
 
 ```bash
 git clone https://github.com/murali-33011/AvyavSethu.git
 cd AvyavSethu
 ```
 
-### 2. Add the environment file
+### Step 2. Create the environment file
 
-Place the supplied `.env` file in the repository root, beside `docker-compose.yml`. If you are creating your own local configuration instead, start with:
+Create a private `.env` file in the repository root, beside `docker-compose.yml`:
 
 ```bash
 cp .env.example .env
 ```
 
-Then edit `.env` and set the required values: `APP_DB_PASSWORD`, `SIGNER_KEK` (32-byte hex or base64url), `PLEDGE_PSEUDONYM_KEY` (at least 32 bytes), `SESSION_SECRET` (at least 32 characters), `PRESENTER_PIN` (at least 6 characters) and `AGENTS_SHARED_SECRET` (at least 32 characters). Keep `.env` private and never commit it. Do not put `SETHU_API_KEY` in a `NEXT_PUBLIC_*` variable.
+Edit `.env` and set strong local values for:
 
-The local Compose stack uses `SETHU_MODE=live` for read-only preflight, schema/issuer checks and real verification paths. Live credential issuance, presentation creation and status changes remain independently locked by default. Keep `SETHU_ISSUANCE_ENABLED`, `SETHU_STATUS_WRITES_ENABLED` and `SETHU_PRESENTATIONS_ENABLED` set to `false`. The four case scenarios use synthetic data and local deterministic AVYAV rules.
+- `APP_DB_PASSWORD`
+- `AGENTS_SHARED_SECRET` (at least 32 characters)
+- `SIGNER_KEK` (32-byte hex or base64url key)
+- `PLEDGE_PSEUDONYM_KEY` (at least 32 bytes)
+- `SESSION_SECRET` (at least 32 characters)
+- `PRESENTER_PIN` (at least 6 characters)
+- `SETHU_API_KEY` if you have authorised access to the live SETHU environment
 
-### 3. Build and start the full stack
+Keep `.env` private. Never commit it, paste it into an issue, or put `SETHU_API_KEY` in a `NEXT_PUBLIC_*` variable. If you do not have a SETHU API key, the app can still be built and its local/demo components can be explored, but live SETHU preflight and external credential verification will not be available.
+
+The example configuration sets `SETHU_MODE=live` and keeps `SETHU_ISSUANCE_ENABLED`, `SETHU_STATUS_WRITES_ENABLED`, and `SETHU_PRESENTATIONS_ENABLED` set to `false`. Keep those three write gates disabled unless the SETHU/platform owners have explicitly authorised a controlled acceptance test. The Compose stack uses its own local PostgreSQL service; it overrides the Neon URLs that may exist in a private `.env` file. A normal local run therefore does not write case data to Neon.
+
+### Step 3. Build and start the stack
 
 ```bash
 docker compose up --build -d
 ```
 
-Wait until the services are healthy:
+Check that the containers are running and healthy:
 
 ```bash
 docker compose ps
 ```
 
-Compose runs database migrations and creates the restricted `avyav_app` database role before the API starts. The authenticated agents service is also started and health-checked before the API.
+Compose starts PostgreSQL and the authenticated agents service, runs database migrations and creates the restricted application database role, then starts the API and web console.
 
-Open the website at **http://localhost:3000**. The web container also publishes guest port `8000` for VirtualBox NAT forwarding, so a Windows host rule `127.0.0.1:8000` → Kali guest `10.0.2.15:8000` opens the same site at **http://localhost:8000**. The API is available at `http://localhost:8081`; Postgres is on `localhost:5432`. The presenter PIN is the value of `PRESENTER_PIN` in the supplied `.env` file.
+### Step 4. Open the application
 
-On Windows, run these commands in PowerShell instead of the Bash commands above:
+Open **http://localhost:3000** in your browser.
+
+The API is available at `http://localhost:8081`. PostgreSQL is published on `localhost:5432`. Enter the `PRESENTER_PIN` value from your private `.env` file in the application to unlock protected demo operations and inspectors.
+
+If you are running the Docker stack inside the project's VirtualBox/Kali setup, the web container also publishes guest port `8000`. With a VirtualBox NAT forwarding rule from host `127.0.0.1:8000` to guest `10.0.2.15:8000`, open **http://localhost:8000** on the Windows host. This forwarding rule is optional and is not needed for a native Docker installation.
+
+### Windows PowerShell equivalent
 
 ```powershell
 git clone https://github.com/murali-33011/AvyavSethu.git
 Set-Location AvyavSethu
-# Copy the supplied private .env file into this folder, beside docker-compose.yml.
-# If you do not have one, create a template with: Copy-Item .env.example .env
+Copy-Item .env.example .env
+# Edit .env and add the required local secrets and SETHU_API_KEY if available.
 docker compose up --build -d
 docker compose ps
 ```
 
-If port 3000 is already in use on a native host, change `3000:3000` in `docker-compose.yml` to an unused host port such as `3001:3000`, then run `docker compose up -d` again and open `http://localhost:3001`. Keep the `8000:3000` mapping if you use the VirtualBox forwarding rule above.
+Then open `http://localhost:3000`.
 
-### 4. View logs or stop the stack
+### Step 5. View logs and stop the application
 
 ```bash
-docker compose logs -f web api
+docker compose logs -f web api agents
 docker compose down
 ```
 
-`docker compose down` keeps the database volume. To permanently delete the local database and all local demo records as well, use `docker compose down -v`.
+`docker compose down` stops and removes the containers but preserves the named PostgreSQL volume. To permanently delete the local database and all local demo records as well, use:
 
-### 5. Optional smoke test
+```bash
+docker compose down -v
+```
 
-If Node.js 20+ and pnpm 10+ are installed on the host, run:
+This permanently deletes the local Compose database volume. Do not run it if you need to keep your local demo cases.
+
+### Optional: run checks from the host
+
+For development and test commands outside Docker, install Node.js 20 or later and pnpm 10 or later, then run:
 
 ```bash
 pnpm install
-pnpm secret-scan
-pnpm docker:smoke
-```
-
-The smoke test exercises the live read-only SETHU preflight, agent HMAC integration and disabled-write safety gates. It does not issue, revoke, suspend or reinstate a credential.
-
-## Run checks
-
-```bash
 pnpm -r typecheck
 pnpm -r test
 pnpm -r build
 pnpm secret-scan
 pnpm contract:test
-pnpm audit --audit-level high
 ```
 
-## Live SETHU
+The read-only SETHU preflight can be run deliberately with:
 
-Live operations are intentionally fail-closed. Before enabling them, all ten issuer/schema pairs are Approved, but the successful credential issue/read-back and presentation verification paths must pass end-to-end tests before live writes are enabled. Never create replacement DIDs or schemas from this repository. Use `pnpm sethu:preflight` for a deliberate authenticated preflight; it performs read-only checks and can make multiple API requests.
+```bash
+pnpm sethu:preflight
+```
 
-## SETHU registry and credential inventory integration
+It makes authenticated requests to the configured SETHU API. It does not issue credentials or change credential status. The Docker smoke test is:
 
-AVYAV includes the original 15 provisioned identities plus five additional SETHU holder DIDs supplied by the SETHU team: NOTTO_Holder1, GovVerifier_Holder2, HospitalH1_Holder3, HospitalH2_Holder4 and WitnessAuditor_Holder5. They are represented as Organization / Holder identities and are kept separate from issuer permissions. Their public DID identifiers are in `config/sethu.ids.json`; the API uses the same configuration for Trust Registry display and live preflight. Existing issuer DIDs, the ten AVYAV schemas and all ten issuer/schema approvals are retained. The five added holders do not receive issuer permissions merely by being added as holders.
+```bash
+pnpm docker:smoke
+```
 
-The SETHU credential inventory supplied on 5 December 2026 is recorded in `config/sethu.credentials.json`. It contains 41 credential references with their schema, issuer DID, holder DID, format, active status and SETHU storage timestamp. This file is an inventory/index, not a copy of the signed credential payloads. The Credential Inspector combines these external SETHU references with AVYAV's locally indexed credentials. SETHU references are labelled as external and are not assigned a synthetic AVYAV case. Selecting **Verify** for an external credential makes a read-only SETHU credential read-back, calls `/v1/verify`, and checks the authoritative revocation and suspension status. Verification requires the live SETHU API to be reachable. The signed credential itself remains on SETHU; AVYAV does not copy its claims into the local case database.
+### Local database versus Neon
 
-The supplied inventory is a point-in-time snapshot. If the SETHU team adds or changes credentials later, update `config/sethu.credentials.json` from their current inventory/export. The app does not assume an undocumented `/v1/credentials` collection/list endpoint. DID documents and current credential validity are checked against SETHU at runtime where the verification action is used; a row marked Active in the supplied inventory is not itself a fresh cryptographic verification result.
+The default Docker Compose configuration deliberately uses the local `postgres` service and its persistent `postgres_data` volume. It does **not** use Neon, even if `DATABASE_URL` and `DATABASE_ADMIN_URL` in `.env` contain Neon connection strings, because Compose overrides both values for the API and migration process. This keeps local demonstration data isolated from the shared Neon database.
 
-No SETHU write operations are needed for this integration. Live issuance, status changes (revoke/suspend/reinstate) and live presentation creation remain disabled by default. The existing AVYAV case data, credential index, database ledger, custody events and workflow rules are not migrated or overwritten by this inventory integration.
+Pointing a deployment at Neon is a separate deployment change: the Compose database URL overrides must be deliberately changed to the Neon runtime and admin URLs, TLS must be enabled (`sslmode=require`), and the migration role must have the required privileges. Do not make that change just to run the local demo.
 
-## Where PostgreSQL and Neon are used
+## 8. Repository map
 
-The API is the application backend. It uses PostgreSQL through `pg` (`apps/api/src/db.ts`) and the `DATABASE_URL` connection string. PostgreSQL stores AVYAV's operational data, including synthetic cases and their current states, actors, registry/trust records, uploaded/form metadata and signatures, encrypted-vault object references/ciphertext, local credential index and claim hashes, presentation requests and nonce records, custody events, alerts, findings, agent run audit metadata, SETHU API-call telemetry, issuance attempt/idempotency records, budget counters, migrations, and the append-only hash-linked ledger entries. Sensitive record content is encrypted before it is stored in the vault table; the ledger stores hashes/references rather than putting raw sensitive medical content into each ledger entry.
+```text
+apps/
+  api/                 Fastify API, domain orchestration, database access
+  web/                 Next.js application and operator console
+packages/
+  sethu-client/        SETHU API adapter, preflight and credential operations
+  shared/              State machine, hashing, encryption and shared utilities
+services/
+  agents/              FastAPI AGT-1 and AGT-2 advisory service
+  agents-stub/         Retained contract/test stub
+config/
+  sethu.ids.json       Provisioned DIDs, schema and issuer mapping
+  sethu.credentials.json  External SETHU credential inventory snapshot
+docs/
+  BUILD_STATUS.md      Verified status, limitations and remaining work
+  SETHU_API_NOTES.md   SETHU API contract notes
+  SETHU_PROVISIONING.md  DID/schema/issuer provisioning record
+```
 
-**Important for the current Docker setup:** `docker-compose.yml` explicitly sets `DATABASE_URL` and `DATABASE_ADMIN_URL` for the API/migration process to the Compose `postgres` service. Therefore, when started with the current `docker compose up` workflow, the running app uses the local Docker PostgreSQL container and the persistent `postgres_data` volume. The Neon URLs present in your `.env` are overridden by those Compose environment entries and are not the database used by that Docker run. This is deliberate isolation so local demos do not modify the Neon database. The local Postgres service is exposed on guest port 5432. `docker compose down` preserves its volume; `docker compose down -v` deletes it.
+## 9. Project principle
 
-To point a deployment at Neon, you must intentionally change the Compose database URL overrides to the Neon pooled URL for the runtime role and the Neon admin URL for migrations, confirm TLS (`sslmode=require`), and ensure the Neon role has the migration privileges required by `apps/api/src/migrate.ts`. Do not do this casually on a demo stack: it changes where case records and ledger entries are written. Keep the Neon connection strings private and never commit `.env`.
+**SETHU establishes portable trust in identities and credentials. AVYAV applies that trust to a guarded, evidence-backed demonstration workflow. Humans retain authority; agents remain advisory; failed checks stop progression; and the audit trail makes the recorded process reviewable.**
