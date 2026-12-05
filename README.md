@@ -218,6 +218,10 @@ git clone https://github.com/murali-33011/AvyavSethu.git
 cd AvyavSethu
 ```
 
+### Using GitHub's ZIP download instead of Git
+
+If you download the repository with GitHub's **Code → Download ZIP** option, extract the ZIP first, open a terminal in the extracted `AvyavSethu` folder (the folder containing `docker-compose.yml`), and continue with Step 2. Git is not required for this ZIP-based setup.
+
 ### Step 2. Create the environment file
 
 Copy the supplied demo configuration. It contains **synthetic demo-only secrets** so the local stack can start without asking judges to generate keys or obtain a SETHU API key first:
@@ -248,7 +252,9 @@ The API waits for PostgreSQL and the agents service, runs database migrations, a
 
 Open **http://localhost:3000** in your browser. The demo presenter PIN is `246810` from the supplied `.env.example`.
 
-If port `3000` is already in use, change `WEB_PORT` in `.env` to an unused port such as `3001`, restart with `docker compose up -d`, and open `http://localhost:3001`. For the project VirtualBox/Kali setup using host forwarding `127.0.0.1:8000` to guest `10.0.2.15:8000`, set `WEB_PORT=8000` in `.env` and open `http://localhost:8000` on the Windows host.
+The default `WEB_PORT=3000` publishes the web container on port `3000` of the machine running Docker. If port `3000` is already in use on that machine, change `WEB_PORT` in `.env` to an unused port such as `3001`, restart with `docker compose up -d`, and open `http://localhost:3001`.
+
+For the VirtualBox/Kali setup where the Windows host forwards `127.0.0.1:8000` to Kali guest `10.0.2.15:3000`, **keep `WEB_PORT=3000` in Kali's `.env`**. In VirtualBox NAT Port Forwarding, set Host IP `127.0.0.1`, Host Port `8000`, Guest IP `10.0.2.15`, and Guest Port `3000`. Then open `http://localhost:8000` on Windows. Do not set `WEB_PORT=8000` for this mapping: `WEB_PORT` is the guest-side published port, not the Windows host port.
 
 ### Windows PowerShell equivalent
 
