@@ -248,7 +248,7 @@ The API waits for PostgreSQL and the agents service, runs database migrations, a
 
 Open **http://localhost:3000** in your browser. The demo presenter PIN is `246810` from the supplied `.env.example`.
 
-If port `3000` is already in use, change `WEB_PORT` in `.env` to an unused port such as `3001`, restart with `docker compose up -d`, and open `http://localhost:3001`.
+If port `3000` is already in use, change `WEB_PORT` in `.env` to an unused port such as `3001`, restart with `docker compose up -d`, and open `http://localhost:3001`. For the project VirtualBox/Kali setup using host forwarding `127.0.0.1:8000` to guest `10.0.2.15:8000`, set `WEB_PORT=8000` in `.env` and open `http://localhost:8000` on the Windows host.
 
 ### Windows PowerShell equivalent
 
