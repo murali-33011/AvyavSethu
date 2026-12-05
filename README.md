@@ -220,25 +220,15 @@ cd AvyavSethu
 
 ### Step 2. Create the environment file
 
-Create a private `.env` file in the repository root, beside `docker-compose.yml`:
+Copy the supplied demo configuration. It contains **synthetic demo-only secrets** so the local stack can start without asking judges to generate keys or obtain a SETHU API key first:
 
 ```bash
 cp .env.example .env
 ```
 
-Edit `.env` and set strong local values for:
+The default is `SETHU_MODE=mock`. This starts the complete local workflow using the built-in SETHU simulator, with credential issuance/status/presentation write gates disabled. It does not contact the external SETHU service. To demonstrate live, read-only SETHU verification, change `SETHU_MODE=live` and provide an authorised `SETHU_API_KEY` in `.env`. Do not enable the three SETHU write gates for this demo.
 
-- `APP_DB_PASSWORD`
-- `AGENTS_SHARED_SECRET` (at least 32 characters)
-- `SIGNER_KEK` (32-byte hex or base64url key)
-- `PLEDGE_PSEUDONYM_KEY` (at least 32 bytes)
-- `SESSION_SECRET` (at least 32 characters)
-- `PRESENTER_PIN` (at least 6 characters)
-- `SETHU_API_KEY` if you have authorised access to the live SETHU environment
-
-Keep `.env` private. Never commit it, paste it into an issue, or put `SETHU_API_KEY` in a `NEXT_PUBLIC_*` variable. If you do not have a SETHU API key, the app can still be built and its local/demo components can be explored, but live SETHU preflight and external credential verification will not be available.
-
-The example configuration sets `SETHU_MODE=live` and keeps `SETHU_ISSUANCE_ENABLED`, `SETHU_STATUS_WRITES_ENABLED`, and `SETHU_PRESENTATIONS_ENABLED` set to `false`. Keep those three write gates disabled unless the SETHU/platform owners have explicitly authorised a controlled acceptance test. The Compose stack uses its own local PostgreSQL service; it overrides the Neon URLs that may exist in a private `.env` file. A normal local run therefore does not write case data to Neon.
+The sample secrets are for local synthetic demonstrations only. Replace them before any shared, public or production deployment. Never use real patient data.
 
 ### Step 3. Build and start the stack
 
@@ -246,21 +236,19 @@ The example configuration sets `SETHU_MODE=live` and keeps `SETHU_ISSUANCE_ENABL
 docker compose up --build -d
 ```
 
-Check that the containers are running and healthy:
+Wait for the services to become healthy, then check:
 
 ```bash
 docker compose ps
 ```
 
-Compose starts PostgreSQL and the authenticated agents service, runs database migrations and creates the restricted application database role, then starts the API and web console.
+The API waits for PostgreSQL and the agents service, runs database migrations, and then the web console starts. The API and database are kept on the private Docker network; only the web console is published to the host. This avoids unnecessary host-port conflicts.
 
 ### Step 4. Open the application
 
-Open **http://localhost:3000** in your browser.
+Open **http://localhost:3000** in your browser. The demo presenter PIN is `246810` from the supplied `.env.example`.
 
-The API is available at `http://localhost:8081`. PostgreSQL is published on `localhost:5432`. Enter the `PRESENTER_PIN` value from your private `.env` file in the application to unlock protected demo operations and inspectors.
-
-If you are running the Docker stack inside the project's VirtualBox/Kali setup, the web container also publishes guest port `8000`. With a VirtualBox NAT forwarding rule from host `127.0.0.1:8000` to guest `10.0.2.15:8000`, open **http://localhost:8000** on the Windows host. This forwarding rule is optional and is not needed for a native Docker installation.
+If port `3000` is already in use, change `WEB_PORT` in `.env` to an unused port such as `3001`, restart with `docker compose up -d`, and open `http://localhost:3001`.
 
 ### Windows PowerShell equivalent
 
@@ -268,7 +256,6 @@ If you are running the Docker stack inside the project's VirtualBox/Kali setup, 
 git clone https://github.com/murali-33011/AvyavSethu.git
 Set-Location AvyavSethu
 Copy-Item .env.example .env
-# Edit .env and add the required local secrets and SETHU_API_KEY if available.
 docker compose up --build -d
 docker compose ps
 ```
@@ -303,17 +290,13 @@ pnpm secret-scan
 pnpm contract:test
 ```
 
-The read-only SETHU preflight can be run deliberately with:
+For an environment configured with authorised live SETHU credentials, the read-only SETHU preflight can be run deliberately with:
 
 ```bash
 pnpm sethu:preflight
 ```
 
-It makes authenticated requests to the configured SETHU API. It does not issue credentials or change credential status. The Docker smoke test is:
-
-```bash
-pnpm docker:smoke
-```
+It makes authenticated requests to the configured SETHU API. It does not issue credentials or change credential status. The live integration smoke script is intended for maintainers running the API with an explicit development-only host port mapping and authorised SETHU access. The standard judge quick-start does not require this script.
 
 ### Local database versus Neon
 

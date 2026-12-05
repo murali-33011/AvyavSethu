@@ -1,11 +1,11 @@
 services:
   postgres:
+    restart: unless-stopped
     image: postgres:16-alpine
     environment:
       POSTGRES_DB: avyav
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: local-dev-only
-    ports: ["5432:5432"]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d avyav"]
       interval: 5s
@@ -13,6 +13,7 @@ services:
       retries: 20
     volumes: ["postgres_data:/var/lib/postgresql/data"]
   api:
+    restart: unless-stopped
     build:
       context: .
       dockerfile: apps/api/Dockerfile
@@ -20,7 +21,7 @@ services:
     environment:
       NODE_ENV: development
       PORT: 8080
-      SETHU_MODE: ${SETHU_MODE:-live}
+      SETHU_MODE: ${SETHU_MODE:-mock}
       SETHU_ISSUANCE_ENABLED: ${SETHU_ISSUANCE_ENABLED:-false}
       SETHU_STATUS_WRITES_ENABLED: ${SETHU_STATUS_WRITES_ENABLED:-false}
       SETHU_PRESENTATIONS_ENABLED: ${SETHU_PRESENTATIONS_ENABLED:-false}
@@ -29,7 +30,7 @@ services:
       DATABASE_URL: postgresql://avyav_app:${APP_DB_PASSWORD}@postgres:5432/avyav
       DATABASE_ADMIN_URL: postgresql://postgres:local-dev-only@postgres:5432/avyav
     command: ["sh", "-c", "pnpm --filter @avyav/api db:migrate && pnpm --filter @avyav/api start"]
-    ports: ["8081:8080"]
+    expose: ["8080"]
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 5s
@@ -41,6 +42,7 @@ services:
       agents:
         condition: service_healthy
   agents:
+    restart: unless-stopped
     build:
       context: services/agents
       dockerfile: Dockerfile
@@ -55,6 +57,7 @@ services:
       timeout: 3s
       retries: 20
   web:
+    restart: unless-stopped
     build:
       context: .
       dockerfile: apps/web/Dockerfile
@@ -62,8 +65,13 @@ services:
       NODE_ENV: production
       API_INTERNAL_BASE: http://api:8080
     ports:
-      - "3000:3000"
-      - "8000:3000" # VirtualBox NAT forwarding: host 8000 -> guest 8000 -> web 3000
+      - "${WEB_PORT:-3000}:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
     depends_on:
       api:
         condition: service_healthy

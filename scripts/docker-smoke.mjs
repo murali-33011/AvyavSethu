@@ -27,9 +27,9 @@ assert.equal(health.liveIssuanceEnabled,false,'Live issuance must remain locked 
 assert.equal(health.liveStatusWritesEnabled,false,'Live status writes must remain locked in automated smoke');
 assert.equal(health.livePresentationsEnabled,false,'Live presentation creation must remain locked in automated smoke');
 const registry=await call('/api/registry');
-assert.equal(registry.dids.length,15);assert.equal(registry.schemas.length,10);assert.equal(registry.issuerApprovals.length,10);
+assert.equal(registry.dids.length,20);assert.equal(registry.schemas.length,10);assert.equal(registry.issuerApprovals.length,10);
 const preflight=await call('/api/system/preflight');
-assert.equal(preflight.ready,true,'All read-only SETHU preflight checks must pass');assert.equal(preflight.checks.length,36);
+assert.equal(preflight.ready,true,'All read-only SETHU preflight checks must pass');assert.equal(preflight.checks.length,41);
 const manifest=await call('/api/agents/manifest');assert.equal(manifest.advisory,true);assert.equal(manifest.agents.length,2);
 
 // S1: successful rule-based path and AGT-1/AGT-2 advisory calls, no live credential write.
